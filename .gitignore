@@ -9,3 +9,7 @@ dist/
 copias/
 *.log
 .DS_Store
+dist-local/
+herramientas/*.exe
+*.json.bak
+copia-mundo-lana-*
