@@ -4,6 +4,10 @@ Lo que necesita Máximo para terminar la etapa 1. Está en orden.
 
 No pegues acá claves, contraseñas, correos ni precios reales: este repositorio es público.
 
+## 0. Subir la rama
+
+Los commits de la etapa 1 quedaron en la computadora, porque GitHub pide iniciar sesión. En la carpeta del proyecto, `git push origin sistema-nuevo` abre el navegador para entrar. Cuando la rama esté en GitHub, borrá este paso.
+
 ## 1. Preparar la computadora
 
 Instalá [Node 24](https://nodejs.org) y [Git](https://git-scm.com). Después, en la carpeta del proyecto:
