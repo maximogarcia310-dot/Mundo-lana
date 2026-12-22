@@ -1,0 +1,38 @@
+# Publica la página en GitHub Pages. Solo a mano y solo desde main.
+name: Publicar
+on: workflow_dispatch
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency: publicar
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pagina.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run claves
+      - run: npm run tipos
+      - run: npx vitest run pruebas/dominio.test.ts pruebas/excel.test.ts
+      - run: npm run build
+        env:
+          # Son públicas: la dirección del proyecto y la clave publishable.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_KEY: ${{ vars.VITE_SUPABASE_KEY }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: pagina
+        uses: actions/deploy-pages@v4

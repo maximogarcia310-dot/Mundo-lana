@@ -1,0 +1,93 @@
+# Pendientes
+
+Lo que necesita Máximo para terminar la etapa 1. Está en orden.
+
+No pegues acá claves, contraseñas, correos ni precios reales: este repositorio es público.
+
+## 1. Preparar la computadora
+
+Instalá [Node 24](https://nodejs.org) y [Git](https://git-scm.com). Después, en la carpeta del proyecto:
+
+```
+npm install
+git config core.hooksPath .githooks
+```
+
+La segunda línea hace que cada commit busque claves antes de guardarse. Para `npm run local` y `npm run intrusos` también hace falta [PostgREST](https://github.com/PostgREST/postgrest/releases): poné la ruta del programa en la variable `POSTGREST`.
+
+## 2. Crear el proyecto de Supabase
+
+Plan gratis, región São Paulo. Guardá la contraseña de la base en un lugar seguro.
+
+**Antes de crear usuarios**, en Authentication > Sign In / Providers:
+
+- [ ] Desactivar "Allow new users to sign up".
+- [ ] Desactivar "Allow anonymous sign-ins".
+- [ ] Subir el largo mínimo de la contraseña a 14.
+
+## 3. Correr el SQL
+
+En SQL Editor, en este orden y una sola vez cada uno:
+
+- [ ] `supabase/01_esquema.sql`. Si algo quedó abierto, falla solo y no crea nada.
+- [ ] `supabase/02_fotos.sql`.
+
+No corras nada de la carpeta `local/`: es para las pruebas.
+
+## 4. Crear las cuentas
+
+En Authentication > Users > Add user, con "Auto Confirm User" marcado:
+
+- [ ] Tres cuentas: negocio, Máximo y papá. Contraseñas largas y distintas.
+- [ ] Una cuarta cuenta de prueba, la "ajena". Se borra en el paso 6.
+- [ ] Correr `supabase/03_administradores.sql` cambiando los correos **en el editor de Supabase, no en el archivo**. Tienen que aparecer tres filas.
+
+## 5. Conectar la página
+
+- [ ] Copiar `.env.example` como `.env.local` y poner la dirección del proyecto y la clave **pública** (`sb_publishable_...` o `anon`). Nunca la `service_role` ni `sb_secret_...`.
+- [ ] En GitHub, Settings > Secrets and variables > Actions > Variables, crear `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY` con esos mismos datos.
+
+## 6. Pruebas de intruso contra la base real
+
+Las pruebas pasaron contra una base local. **Contra la base real todavía no se hicieron**, porque no existe. No publiques sin esto.
+
+- [ ] En `.env.local`, completar `INTRUSO_CORREO` e `INTRUSO_CLAVE` con la cuenta ajena.
+- [ ] Para la sesión vencida: `npx vite`, entrar con tu cuenta, abrir la consola del navegador (F12) y copiar `JSON.parse(localStorage.ml_sesion).acceso` en `INTRUSO_VENCIDO`. Esperar una hora.
+- [ ] `npm run intrusos -- real`. Tiene que terminar en "TODO FRENADO".
+- [ ] En Ajustes, entrar desde el celular y cerrar esa sesión desde la computadora: el celular tiene que quedar afuera. Es lo único que depende de un permiso interno de Supabase que no se puede probar en local.
+- [ ] Borrar la cuenta ajena y vaciar los tres datos `INTRUSO_`.
+
+## 7. Publicar
+
+- [ ] Dar el sí para pasar `sistema-nuevo` a `main`.
+- [ ] En GitHub, Settings > Pages > Source: "GitHub Actions".
+- [ ] En Actions, correr "Publicar" a mano. No se publica solo.
+
+## 8. Cargar los datos
+
+- [ ] Cargar los hilados en Productos: colores, gramos y precio por kilo.
+- [ ] En Ajustes, importar `Historial de ventas Mundo Lana.xlsx`. Antes de confirmar tiene que decir **1.547 ventas**. Si dice otra cosa, muestra qué filas no entendió. Se probó con un Excel inventado de 1.547 filas; el real no lo tuve.
+- [ ] Bajar la primera copia completa y guardarla también en un pendrive.
+- [ ] Activar la verificación en dos pasos en las tres cuentas.
+
+## 9. Probar en la notebook del negocio
+
+- [ ] Abrir en Chrome o Edge e instalarla (ícono en la barra de direcciones).
+- [ ] Vender tres hilados con dos medios de pago en menos de 20 segundos.
+- [ ] Cortar el wifi, cerrar, abrir, vender y volver a conectar: la venta tiene que subir una sola vez.
+- [ ] Ver que abra en menos de 2 segundos.
+
+## Preguntas
+
+1. ¿Venden agujas, kits u otras cosas por unidad? Hoy solo se puede vender por ovillo, madeja o peso.
+2. ¿Hay descuento o recargo según el medio de pago? Hoy no hay ninguno.
+3. ¿La clase guardada por una falta vence? Hoy no vence.
+4. ¿Qué Windows y cuánta memoria tiene la notebook? Hace falta Chrome o Edge 103 o más nuevo.
+5. La imagen de Lampi, para cuando se use.
+
+## Para tener en cuenta
+
+- **Pausa de Supabase.** El plan gratis se pausa tras una semana sin uso. Antes de las vacaciones, bajá una copia. Para reactivarlo: entrar a supabase.com, abrir el proyecto y tocar "Restore project". Los datos siguen ahí.
+- **Celular perdido.** Ajustes > Dispositivos > Cerrar sesión, y después cambiar la contraseña de esa cuenta. Lo que quedó guardado en el aparato (productos, precios, ventas de hoy y salidas del mes) se borra cuando se conecte. Si nunca se conecta, sigue ahí: por eso conviene que tenga bloqueo de pantalla.
+- **La copia completa no se restaura con un botón.** Tiene todo, pero volver a cargarla hoy es un trabajo a mano.
+- **Claves.** Si alguna vez se sube una por error, borrarla no alcanza: hay que generar otra en Supabase.
