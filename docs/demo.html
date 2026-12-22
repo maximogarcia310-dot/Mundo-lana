@@ -60,7 +60,7 @@ const DS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],
 const HEX={Rojo:'#C4283B',Azul:'#2F5DA8',Verde:'#5F8A5B',Crudo:'#E8DCC3',Lila:'#B79AD6',Mostaza:'#D49A2A',Rosa:'#E3A0B4',Gris:'#9A9AA3',Negro:'#2B2B30',Natural:'#CDB48A'};
 const MED=['Efectivo','Transferencia','QR','Débito','Crédito'], TIP=['Proveedores','Alquiler','Expensas','Epec','Agua','Municipalidad','Monotributo','Contadora','Envíos','Otros'], PN={ovillo:'Ovillo',madeja:'Madeja',peso:'Por peso'};
 const P=[
-{id:1,n:'Hilo de algodón',pr:{ovillo:{g:100,k:52000},madeja:{g:150,k:45000}},c:['Crudo','Lila','Mostaza','Verde','Azul','Rosa'],w:9,d:'Fresco y firme. Para bolsos, carteras y macramé.'},
+{id:1,n:'Hilo de algodón',pr:{ovillo:{g:100,k:52000},madeja:{g:150,k:40000}},c:['Crudo','Lila','Mostaza','Verde','Azul','Rosa'],w:9,d:'Fresco y firme. Para bolsos, carteras y macramé.'},
 {id:2,n:'Neviland',pr:{ovillo:{g:100,k:60000}},c:['Rojo','Azul','Verde','Crudo','Gris'],w:7,d:'Abrigado, para pulóveres y gorros.',nov:1},
 {id:3,n:'Cashmere de bebé',pr:{ovillo:{g:50,k:90000}},c:['Rosa','Crudo','Lila','Gris'],w:6,d:'Muy suave, para la piel de los más chiquitos.'},
 {id:4,n:'Piuma',pr:{madeja:{g:100,k:60000}},c:['Rojo','Mostaza','Gris','Negro'],w:4,d:'Liviano y esponjoso.'},
@@ -180,7 +180,7 @@ rv:v=>{const r=S.res.find(r=>r.id==v);S.T={ls:[],rsv:r};ir('venta')},
 reservar:()=>{const q=val('rq'),n=val('rn');if(!q||!n)return toast('Falta qué reserva o el nombre');S.res.push({id:nid++,n,w:val('rw'),d:HOY,q});toast('Reserva guardada. Vence el '+fe(mas(HOY,15)))},
 lleg:v=>{const e=S.enc.find(e=>e.id==v);e.e=1;if(e.w)S.wa=[e.n,`Hola ${e.n}, te escribimos de Mundo Lana. Llegó lo que nos encargaste: ${e.q}. ¿Te lo guardamos?`]},
 encargo:()=>{if(!val('eq')||!val('en'))return toast('Poné qué busca y el nombre');S.enc.unshift({id:nid++,q:val('eq'),n:val('en'),w:val('ew'),d:HOY,e:0});toast('Encargo guardado')},
-pf:v=>{S.pf=+v?JSON.parse(JSON.stringify(pid(v))):{n:'',pr:{ovillo:{g:100,k:50000}},c:[],w:1}},fno:()=>S.pf=null,fp:v=>{const o=S.pf.pr;o[v]?delete o[v]:o[v]={g:v=='madeja'?150:100,k:45000}},fc:v=>{const c=S.pf.c,i=c.indexOf(v);i<0?c.push(v):c.splice(i,1)},fnov:()=>S.pf.nov=!S.pf.nov,
+pf:v=>{S.pf=+v?JSON.parse(JSON.stringify(pid(v))):{n:'',pr:{ovillo:{g:100,k:50000}},c:[],w:1}},fno:()=>S.pf=null,fp:v=>{const o=S.pf.pr;o[v]?delete o[v]:o[v]={g:v=='madeja'?150:100,k:40000}},fc:v=>{const c=S.pf.c,i=c.indexOf(v);i<0?c.push(v):c.splice(i,1)},fnov:()=>S.pf.nov=!S.pf.nov,
 fsave:()=>{const f=S.pf;if(!f.n.trim()||!f.c.length||!Object.keys(f.pr).length)return toast('Falta el nombre, un color o cómo se vende');if(f.id)Object.assign(pid(f.id),f);else P.push({...f,id:1000+nid++});S.pf=null;toast('Producto guardado')},
 per:v=>S.per=v,sy:v=>S.sy=+v,idea:v=>{S.prop.unshift({id:nid++,t:IDE[v][0],r:IDE[v][1],f:'2027-01-05',e:'nueva'});toast('Quedó en Propuestas')},xls:()=>toast('En el sistema real se descarga la planilla'),rt:v=>S.rt=v,pe:(v,d)=>S.prop.find(p=>p.id==v).e=d.e,
 tt:v=>S.tt=+v,pres:(v,d)=>{const [i,j]=v.split(','),a=S.tal[i].a[j],n=+d.n;a.hoy=a.hoy===n?null:n;if(a.hoy===0&&a.m=='mes')toast('Se le guarda la clase para otro día')},pago:v=>{const [i,j]=v.split(','),a=S.tal[i].a[j];if(a.m=='mes')a.pago=a.pago?0:1;else a.pg=a.as.filter(x=>x==1).length+(a.hoy==1?1:0)},pack:v=>{const [i,j]=v.split(','),a=S.tal[i].a[j];a.k++;a.pago=0;toast('Se sumaron 5 clases. Falta marcar el pago')},

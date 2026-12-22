@@ -24,13 +24,14 @@ Una sola web instalable en el celular y en la computadora, con dos partes:
 ## 3. Reglas que no se rompen
 
 1. **El repositorio es público.** Nunca subir claves, contraseñas, ventas reales, clientes, teléfonos de alumnas ni copias de la base. Tampoco como artefacto o registro de GitHub Actions. Los `.xlsx`, `.csv` y `.env` están en `.gitignore`.
+   **Los movimientos del negocio son privados.** Máximo pidió expresamente que nadie de afuera pueda verlos. Antes de cada subida, revisar que no haya claves ni datos reales. Antes de publicar, probar sin sesión y con un usuario ajeno que la API no devuelva ventas, salidas, precios, clientes ni alumnas, y que el registro de usuarios nuevos esté desactivado en Supabase.
 2. **La clave `service_role` de Supabase nunca va en el navegador ni en el repositorio.** En el cliente solo va la clave pública, y la seguridad la dan las reglas RLS.
 3. **El catálogo no muestra precios ni dice "agotado".** Tampoco los tiene que devolver la API a un visitante sin sesión.
 4. **No inventar datos del negocio.** Si falta algo, usar datos de ejemplo bien marcados y anotarlo en `PENDIENTES.md`.
 5. **Todo lo que se carga se puede eliminar**, con un botón "Deshacer" durante unos segundos. Usar borrado lógico (`eliminado_en`).
 6. **Una venta guardada no cambia** si después cambia el precio o se elimina el producto: cada renglón guarda nombre, precio y gramos del momento.
 7. Textos en español argentino, con voseo.
-8. Trabajar en ramas y con commits chicos en español. No tocar `main` ni reemplazar la web publicada sin el sí de Máximo.
+8. Trabajar en ramas y con commits chicos en español. No publicar nada en `main` sin el sí de Máximo.
 9. No contratar ni activar nada pago sin preguntar.
 
 ## 4. Tecnología
@@ -89,7 +90,7 @@ Montos en pesos enteros. Gramos enteros. Fechas con zona `America/Argentina/Cord
 
 `importe = redondear(cantidad × gramos × precio_kilo / 1000)`. Por peso, `gramos` es lo que escribe el usuario y cantidad es 1.
 
-Ejemplo para las pruebas: 1 madeja de 150 g a $45.000 el kilo = $6.750.
+Ejemplo para las pruebas: 1 madeja de 150 g a $40.000 el kilo = $6.000. Es un precio de ejemplo: los precios reales no van al repositorio.
 
 Ovillo y madeja del mismo hilado tienen cada uno su precio por kilo. Pesos conocidos: hilo de algodón, ovillo 100 g y madeja 150 g; piuma, madeja 100 g; cashmere de bebé, ovillo 50 g; artesanía, ovillo 25 g. Estopa, totora y cordones se venden solo por peso.
 
@@ -140,7 +141,7 @@ Terminá una etapa, mostrásela a Máximo y esperá su visto bueno antes de segu
    Está lista cuando: se carga una venta de tres hilados con dos medios de pago en menos de 20 segundos; se puede vender con internet cortado y al volver se sube una sola vez; el historial importado da 1.547 ventas; y Máximo la probó en la notebook del negocio.
 2. **Estadísticas** y bajada a Excel.
 3. **Reservas, encargos y talleres.**
-4. **Catálogo público.** Recién acá se reemplaza la web publicada.
+4. **Catálogo público.** La web anterior se borró el 22/12/2026 a pedido de Máximo, así que hoy la dirección pública no muestra nada.
 5. **Redes.** Instagram con su API directa (cuenta profesional, sin revisión de Meta para la cuenta propia). TikTok, al principio, como borrador que Máximo termina de publicar. Las claves van en funciones del servidor. Calcular el costo de la API de Claude y preguntarle antes de activarla.
 
 ### Cómo empezar
