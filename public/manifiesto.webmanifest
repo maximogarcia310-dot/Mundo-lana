@@ -1,0 +1,14 @@
+{
+  "name": "Mundo Lana",
+  "short_name": "Mundo Lana",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7F3FB",
+  "theme_color": "#351B57",
+  "icons": [
+    { "src": "icono.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icono-180.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
