@@ -34,6 +34,20 @@ Una sola web instalable en el celular y en la computadora, con dos partes:
 8. Trabajar en ramas y con commits chicos en español. No publicar nada en `main` sin el sí de Máximo.
 9. No contratar ni activar nada pago sin preguntar.
 
+### Seguridad: lo más importante del proyecto
+
+Nadie de afuera puede ver los movimientos del negocio. Si una función choca con esto, gana la seguridad. La etapa 1 no está terminada hasta que todo esto se cumpla y tenga pruebas automáticas.
+
+- **Todo cerrado por defecto.** RLS activado en cada tabla, sin permisos para visitantes. Solo se abre la vista del catálogo.
+- **Lista de administradores.** Una tabla `administradores` con los tres usuarios. Cada regla RLS exige estar en esa lista: no alcanza con haber iniciado sesión.
+- **Registro cerrado.** Desactivar en Supabase el alta de usuarios nuevos y el ingreso anónimo. Las tres cuentas se crean a mano, con contraseñas largas y distintas. Ofrecer verificación en dos pasos.
+- **Los archivos también.** Las fotos del catálogo son públicas. Cualquier otro archivo va en un depósito privado.
+- **Pruebas de intruso**, contra la API y no solo contra la pantalla: sin sesión, con un usuario que no está en la lista y con una sesión vencida. En los tres casos, leer, crear, editar o borrar ventas, salidas, precios, reservas, encargos o alumnas tiene que fallar o devolver vacío. Incluir vistas y funciones.
+- **En la notebook.** Los datos guardados para trabajar sin internet se borran al cerrar sesión, después de subir lo pendiente. Guardar ahí solo lo necesario. Poder cerrar la sesión de un dispositivo perdido.
+- **Claves.** Antes de cada commit, buscar claves en los archivos. Si alguna se sube por error, avisarle a Máximo y reemplazarla: borrarla del repositorio no alcanza.
+- **Nada de datos reales** en pruebas, capturas, registros, errores ni servicios de terceros. Tampoco en las direcciones de las páginas.
+- Al cerrar cada etapa, repetir las pruebas de intruso y mostrarle a Máximo el resultado.
+
 ## 4. Tecnología
 
 Propuesta. Si encontrás algo mejor, explicalo antes de cambiarlo.
