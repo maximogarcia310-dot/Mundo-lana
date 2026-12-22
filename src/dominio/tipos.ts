@@ -1,0 +1,36 @@
+export type Tipo = 'ovillo' | 'madeja' | 'peso'
+export type Turno = 'mañana' | 'tarde' | 'sin_anotar'
+export type Medio = 'efectivo' | 'transferencia' | 'qr' | 'debito' | 'credito'
+
+export const MEDIOS: [Medio, string][] = [
+  ['efectivo', 'Efectivo'], ['transferencia', 'Transferencia'], ['qr', 'QR'], ['debito', 'Débito'], ['credito', 'Crédito'],
+]
+export const TIPOS: [Tipo, string][] = [['ovillo', 'Ovillo'], ['madeja', 'Madeja'], ['peso', 'Por peso']]
+export const SALIDAS: [string, string][] = [
+  ['proveedores', 'Proveedores'], ['alquiler', 'Alquiler'], ['expensas', 'Expensas'], ['epec', 'Epec'], ['agua', 'Agua'],
+  ['municipalidad', 'Municipalidad'], ['monotributo', 'Monotributo'], ['contadora', 'Contadora'], ['envios', 'Envíos'], ['otros', 'Otros'],
+]
+export const nombreDe = <T extends string>(lista: [T, string][], clave: T) => lista.find((x) => x[0] === clave)?.[1] ?? clave
+
+export const enFrase = (m: Medio) => (m === 'qr' ? 'QR' : nombreDe(MEDIOS, m).toLowerCase())
+
+export type Presentacion = { tipo: Tipo; gramos: number | null; precio_kilo: number }
+export type Color = { id: string; nombre: string; hex: string; foto: string | null; orden: number }
+export type Producto = {
+  id: string; nombre: string; descripcion: string; foto: string | null; novedad: boolean
+  actualizado_en: string; eliminado_en?: string | null
+  presentaciones: Presentacion[]; colores: Color[]
+}
+export type Renglon = {
+  producto_id: string | null; producto_nombre: string; tipo: Tipo; color: string
+  cantidad: number; gramos: number; precio_kilo: number; importe: number
+}
+export type Pago = { medio: Medio; monto: number }
+export type Venta = {
+  id: string; fecha_hora: string | null; fecha: string; turno: Turno; total: number
+  origen: 'sistema' | 'excel'; eliminado_en?: string | null
+  renglones: Renglon[]; pagos: Pago[]
+}
+export type Salida = {
+  id: string; fecha: string; tipo: string; monto: number; medio: Medio; detalle: string; eliminado_en?: string | null
+}
