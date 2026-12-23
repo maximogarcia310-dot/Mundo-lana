@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { buscar, numero, plata } from '../dominio/texto.ts'
+import { buscar, normal, numero, plata } from '../dominio/texto.ts'
 import { MEDIOS, nombreDe, TIPOS, type Medio, type Presentacion, type Producto, type Renglon } from '../dominio/tipos.ts'
 import { agregar, aPagos, armarVenta, conCantidad, conGramos, DESCUENTO, descuento, falta, importe, renglon, sePuedeGuardar, total } from '../dominio/venta.ts'
 import { avisar, eliminar, guardar, usarEstado } from '../estado.ts'
+import { ProductoRapido } from './rapido.tsx'
 
 type Borrador = { renglones: Renglon[]; medio: Medio | null; partes: Partial<Record<Medio, number>> | null; sacado: boolean }
 const vacio = (): Borrador => ({ renglones: [], medio: null, partes: null, sacado: false })
@@ -19,6 +20,7 @@ export function NuevaVenta() {
   const [verTodos, setVerTodos] = useState(false)
   const [p, setP] = useState<Producto | null>(null)
   const [pres, setPres] = useState<Presentacion | null>(null)
+  const [rapido, setRapido] = useState<string | null>(null)
   const [guardando, setGuardando] = useState(false)
   const buscador = useRef<HTMLInputElement>(null)
   const gramos = useRef<HTMLInputElement>(null)
@@ -59,6 +61,8 @@ export function NuevaVenta() {
   const completar = (m: Medio) => falta(lleva - descuento(b.renglones, [...medios, m], b.sacado), b.partes ?? {})
   const orden = [...e.productos].sort((x, y) => (e.extras.vendidos[y.id] ?? 0) - (e.extras.vendidos[x.id] ?? 0) || x.nombre.localeCompare(y.nombre, 'es'))
   const hallados = buscar(orden, q)
+  // Lo que no está cargado se puede cargar acá mismo, sin perder la venta.
+  const nuevo = q.trim() && !e.productos.some((x) => normal(x.nombre) === normal(q.trim())) ? q.trim() : ''
   const lista = verTodos ? hallados : hallados.slice(0, A_LA_VISTA)
 
   const confirmar = async () => {
@@ -82,13 +86,15 @@ export function NuevaVenta() {
       <div class="venta">
         <section class="tarjeta col">
           <h2>Qué se lleva</h2>
-          {!p ? <>
+          {rapido !== null ? <ProductoRapido nombre={rapido} cancelar={() => { irA.current = 'buscador'; setRapido(null) }}
+            listo={(x) => { setRapido(null); setQ(''); elegir(x, x.presentaciones[0]!) }} /> : !p ? <>
             <input ref={buscador} type="search" aria-label="Buscar producto" value={q} placeholder="Escribí el producto, por ejemplo: nev" autocomplete="off"
-              onInput={(x) => setQ(x.currentTarget.value)} onKeyDown={(x) => { if (x.key === 'Enter' && q && hallados[0]) { x.preventDefault(); tocar(hallados[0]) } }} />
+              onInput={(x) => setQ(x.currentTarget.value)} onKeyDown={(x) => { if (x.key !== 'Enter' || !q.trim()) return; x.preventDefault(); if (hallados[0]) tocar(hallados[0]); else setRapido(nuevo) }} />
             <div class={'fila hilados' + (verTodos ? ' todos' : '')}>
               {lista.map((x) => <button class="b s" key={x.id} onClick={() => tocar(x)}>{x.nombre}</button>)}
               {hallados.length > A_LA_VISTA && <button class="b s suave" onClick={() => setVerTodos(!verTodos)}>{verTodos ? 'Ver menos' : `Ver los ${hallados.length}`}</button>}
-              {!hallados.length && <span class="gris">{e.productos.length ? 'No hay ningún producto con ese nombre.' : <>Todavía no hay productos. <a href="#productos">Cargá el primero</a>.</>}</span>}
+              {nuevo && <button class="b s suave" onClick={() => setRapido(nuevo)}>Cargar “{nuevo.slice(0, 30)}”</button>}
+              {!hallados.length && <span class="gris">{e.productos.length ? 'No está cargado. Lo podés cargar acá mismo.' : <>Todavía no hay productos. <a href="#productos">Cargá el primero</a>.</>}</span>}
             </div>
           </> : (
             <div class="col" ref={opciones}>

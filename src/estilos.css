@@ -72,6 +72,7 @@ h2+.li{border-top:0}
 .hilados{gap:8px}
 .hilados.todos{max-height:260px;overflow-y:auto;padding:4px}
 .colores{max-height:260px;overflow-y:auto;padding:4px}
+.rapido{gap:8px;padding:10px 12px}.rapido .abajo{margin:0}
 .renglones{border-top:2px solid var(--ln);max-height:235px;overflow-y:auto}
 .renglones>p{padding-top:10px}
 .renglon{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--ln);line-height:1.2}

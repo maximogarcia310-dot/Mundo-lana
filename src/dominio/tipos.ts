@@ -6,6 +6,8 @@ export const MEDIOS: [Medio, string][] = [
   ['efectivo', 'Efectivo'], ['transferencia', 'Transferencia'], ['qr', 'QR'], ['debito', 'Débito'], ['credito', 'Crédito'],
 ]
 export const TIPOS: [Tipo, string][] = [['ovillo', 'Ovillo'], ['madeja', 'Madeja'], ['peso', 'Por peso'], ['unidad', 'Por unidad']]
+/** Gramos de arranque al cargar un producto. Sin gramos: por peso y por unidad. */
+export const GRAMOS: Record<Tipo, number | null> = { ovillo: 100, madeja: 150, peso: null, unidad: null }
 export const SALIDAS: [string, string][] = [
   ['proveedores', 'Proveedores'], ['alquiler', 'Alquiler'], ['expensas', 'Expensas'], ['epec', 'Epec'], ['agua', 'Agua'],
   ['municipalidad', 'Municipalidad'], ['monotributo', 'Monotributo'], ['contadora', 'Contadora'], ['envios', 'Envíos'], ['otros', 'Otros'],

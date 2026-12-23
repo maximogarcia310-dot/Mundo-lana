@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'preact/hooks'
 import { urlFoto } from '../datos/api.ts'
 import { buscar, normal, numero, plata } from '../dominio/texto.ts'
-import { nombreDe, TIPOS, type Color, type Producto, type Tipo } from '../dominio/tipos.ts'
+import { GRAMOS, nombreDe, TIPOS, type Color, type Producto, type Tipo } from '../dominio/tipos.ts'
 import { importe } from '../dominio/venta.ts'
 import { avisar, eliminar, estado, guardar, usarEstado } from '../estado.ts'
 import { achicar } from '../foto.ts'
 
-const GRAMOS: Record<Tipo, number | null> = { ovillo: 100, madeja: 150, peso: null, unidad: null }
 const nuevo = (): Producto => ({ id: crypto.randomUUID(), nombre: '', descripcion: '', foto: null, novedad: false, sin_descuento: false, sin_color: false, actualizado_en: '', presentaciones: [] })
 
 // Mientras la foto no terminó de subir, se muestra la que está en el dispositivo.
