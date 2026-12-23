@@ -7,7 +7,7 @@ import type { Producto } from '../src/dominio/tipos.ts'
 import { agregar, aPagos, armarVenta, conCantidad, conGramos, descuento, describir, falta, importe, renglon, sePuedeGuardar, total } from '../src/dominio/venta.ts'
 
 const p: Producto = {
-  id: 'a', nombre: 'Hilo de algodón', descripcion: '', foto: null, novedad: false, actualizado_en: '', colores: [],
+  id: 'a', nombre: 'Hilo de algodón', descripcion: '', foto: null, novedad: false, actualizado_en: '',
   presentaciones: [{ tipo: 'ovillo', gramos: 100, precio_kilo: 52000 }, { tipo: 'madeja', gramos: 150, precio_kilo: 40000 }, { tipo: 'peso', gramos: null, precio_kilo: 20000 }],
 }
 const [ovillo, madeja, peso] = p.presentaciones as [any, any, any]

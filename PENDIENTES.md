@@ -32,6 +32,7 @@ Ya se corrieron el 23/12/2026. No hay que repetirlos:
 - [x] `supabase/01_esquema.sql`. Si algo quedó abierto, falla solo y no crea nada.
 - [x] `supabase/02_fotos.sql`.
 - [x] `supabase/04_unidad_y_descuento.sql`: venta por unidad y 10% de descuento.
+- [ ] `supabase/05_colores_para_todos.sql`: una sola lista de colores. **La versión nueva no funciona sin esto.**
 
 El panel de seguridad de Supabase muestra dos avisos esperados. La vista `catalogo` corre con los permisos de su dueño porque es lo único público y no trae precios. Las funciones las puede llamar cualquiera con sesión, pero todas controlan primero que sea administrador.
 
@@ -68,7 +69,7 @@ Las pruebas pasaron contra una base local. Contra la base real, el 23/12/2026, s
 
 ## 8. Cargar los datos
 
-- [ ] Cargar los hilados en Productos: colores, gramos y precio por kilo.
+- [ ] Revisar la lista de colores y cargar los productos: gramos y precio.
 - [ ] En Ajustes, importar `Historial de ventas Mundo Lana.xlsx`. Antes de confirmar tiene que decir **1.547 ventas**. Si dice otra cosa, muestra qué filas no entendió. Se probó con un Excel inventado de 1.547 filas; el real no lo tuve.
 - [ ] Bajar la primera copia completa y guardarla también en un pendrive.
 - [ ] Activar la verificación en dos pasos en las tres cuentas.
@@ -90,6 +91,7 @@ Las pruebas pasaron contra una base local. Contra la base real, el 23/12/2026, s
 - Venden también por unidad: agujas, limpiapipas y mercería.
 - 10% de descuento si paga **todo** en efectivo o transferencia, o entre esos dos. Si una parte va con QR o tarjeta, no hay descuento. Lo que se cobra se redondea a los $100 más cercanos.
 - Vale para casi todo: en cada producto se puede marcar que no lleva descuento, y en cada venta se puede sacar.
+- Todos los productos tienen todos los colores: hay una sola lista, en Productos. Lo que no lleva color, como las agujas, se marca en el producto.
 - La notebook tiene Windows 10 (MiniOS) y 4 GB de memoria. Hace falta Chrome o Edge 103 o más nuevo.
 
 ## Para tener en cuenta

@@ -1,6 +1,6 @@
 // Guarda primero en el dispositivo y sube después.
 // Cada cambio lleva un id creado acá: repetir una subida nunca duplica.
-import type { Producto, Salida, Venta } from '../dominio/tipos.ts'
+import type { Color, Producto, Salida, Venta } from '../dominio/tipos.ts'
 import { hoy } from '../dominio/fechas.ts'
 import { ErrorDatos, ErrorRed, ErrorSesion, leer, leerTodo, rpc, subirFoto } from './api.ts'
 import { pedir, TABLAS_LOCALES, todo, transaccion, type Pendiente, type Tabla } from './local.ts'
@@ -8,7 +8,7 @@ import { pedir, TABLAS_LOCALES, todo, transaccion, type Pendiente, type Tabla } 
 export type Resultado = 'ok' | 'sin_red' | 'sin_sesion'
 
 /** Guarda la fila y el pendiente juntos: no puede quedar uno sin el otro. */
-export const anotar = (tabla: Tabla, fila: Producto | Venta | Salida, p: Pendiente) =>
+export const anotar = (tabla: Tabla, fila: Producto | Color | Venta | Salida, p: Pendiente) =>
   transaccion([tabla, 'cola'], (t) => { t(tabla).put(fila); t('cola').add(p) })
 
 export async function marcarEliminado(tabla: Tabla, id: string, eliminado: boolean) {
@@ -58,15 +58,16 @@ export type Extras = { vendidos: Record<string, number>; copia: string | null }
 export const bajar = () => deAUno(async (): Promise<Resultado> => {
   try {
     const h = hoy()
-    const [productos, ventas, salidas, vendidos, copias] = await Promise.all([
-      leerTodo<Producto>('productos?select=*,presentaciones(tipo,gramos,precio_kilo),colores(id,nombre,hex,foto,orden)&eliminado_en=is.null', 'id'),
+    const [productos, colores, ventas, salidas, vendidos, copias] = await Promise.all([
+      leerTodo<Producto>('productos?select=*,presentaciones(tipo,gramos,precio_kilo)&eliminado_en=is.null', 'id'),
+      leerTodo<Color>('colores?select=id,nombre,hex,foto&eliminado_en=is.null', 'id'),
       ventasDe(h),
       leerTodo<Salida>(`salidas?select=*&fecha=gte.${h.slice(0, 8)}01&eliminado_en=is.null`, 'id'),
       rpc<{ producto_id: string; veces: number }[]>('mas_vendidos'),
       leer<{ fecha_hora: string }>('copias?select=fecha_hora&order=fecha_hora.desc&limit=1'),
     ])
     const extras: Extras = { vendidos: Object.fromEntries(vendidos.map((v) => [v.producto_id, v.veces])), copia: copias[0]?.fecha_hora ?? null }
-    const nuevas = { productos, ventas, salidas }
+    const nuevas = { productos, colores, ventas, salidas }
     await transaccion([...TABLAS_LOCALES, 'cola', 'meta'], async (t) => {
       // Lo que falta subir manda sobre lo que bajó.
       const mios = new Set((await pedir<Pendiente[]>(t('cola').getAll())).flatMap((p) => p.ids))

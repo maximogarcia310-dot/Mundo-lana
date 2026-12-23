@@ -19,10 +19,10 @@ function Trabados() {
   const [seguro, setSeguro] = useState<number | null>(null)
   const malos = e.cola.filter((p) => p.error)
   if (!malos.length) return null
-  const nombre = (p: Pendiente) => ({ guardar_venta: 'Venta', guardar_salida: 'Salida', guardar_producto: 'Producto', marcar_eliminado: 'Eliminar o deshacer' })[p.fn] ?? p.fn
-  const detalle = (p: Pendiente) => { const a = p.args as any; return a.v ? ` de ${plata(a.v.total)}` : a.s ? ` de ${plata(a.s.monto)}` : a.p ? ` ${a.p.nombre}` : '' }
+  const nombre = (p: Pendiente) => ({ guardar_venta: 'Venta', guardar_salida: 'Salida', guardar_producto: 'Producto', guardar_color: 'Color', marcar_eliminado: 'Eliminar o deshacer' })[p.fn] ?? p.fn
+  const detalle = (p: Pendiente) => { const a = p.args as any; return a.v ? ` de ${plata(a.v.total)}` : a.s ? ` de ${plata(a.s.monto)}` : a.p ? ` ${a.p.nombre}` : a.c ? ` ${a.c.nombre}` : '' }
   const descartar = async (p: Pendiente) => {
-    const tabla = ({ guardar_venta: 'ventas', guardar_salida: 'salidas', guardar_producto: 'productos' } as Record<string, Tabla>)[p.fn]
+    const tabla = ({ guardar_venta: 'ventas', guardar_salida: 'salidas', guardar_producto: 'productos', guardar_color: 'colores' } as Record<string, Tabla>)[p.fn]
     await transaccion(['cola', ...(tabla ? [tabla] : [])], (t) => { t('cola').delete(p.n!); if (tabla) t(tabla).delete(p.ids[0]!) })
     await recargar()
     void sincronizar({ bajar: true })

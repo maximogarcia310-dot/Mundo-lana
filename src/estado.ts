@@ -3,10 +3,10 @@ import { useLayoutEffect, useState } from 'preact/hooks'
 import * as api from './datos/api.ts'
 import { leerMeta, todo, vaciar, type Pendiente, type Tabla } from './datos/local.ts'
 import { anotar, bajar, marcarEliminado, subir, type Extras, type Resultado } from './datos/sincro.ts'
-import type { Producto, Salida, Venta } from './dominio/tipos.ts'
+import type { Color, Producto, Salida, Venta } from './dominio/tipos.ts'
 
 export const estado = {
-  productos: [] as Producto[], ventas: [] as Venta[], salidas: [] as Salida[], cola: [] as Pendiente[],
+  productos: [] as Producto[], colores: [] as Color[], ventas: [] as Venta[], salidas: [] as Salida[], cola: [] as Pendiente[],
   extras: { vendidos: {}, copia: null } as Extras,
   adentro: false, bajado: 0, conexion: 'ok' as Resultado, motivo: '',
   aviso: null as null | { texto: string; deshacer?: () => void; error?: boolean },
@@ -37,10 +37,10 @@ const canal = 'BroadcastChannel' in globalThis ? new BroadcastChannel('mundolana
 if (canal) canal.onmessage = (e) => (e.data === 'salir' ? location.reload() : void recargar(false))
 
 export async function recargar(avisarOtras = true) {
-  const [productos, ventas, salidas, cola, extras, bajado] = await Promise.all([
-    todo('productos'), todo('ventas'), todo('salidas'), todo('cola'), leerMeta<Extras>('extras'), leerMeta<number>('bajado')])
+  const [productos, colores, ventas, salidas, cola, extras, bajado] = await Promise.all([
+    todo('productos'), todo('colores'), todo('ventas'), todo('salidas'), todo('cola'), leerMeta<Extras>('extras'), leerMeta<number>('bajado')])
   const vivos = <T extends { eliminado_en?: string | null }>(x: T[]) => x.filter((f) => !f.eliminado_en)
-  Object.assign(estado, { productos: vivos(productos), ventas: vivos(ventas), salidas: vivos(salidas), cola, bajado: bajado ?? 0 })
+  Object.assign(estado, { productos: vivos(productos), colores: vivos(colores).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')), ventas: vivos(ventas), salidas: vivos(salidas), cola, bajado: bajado ?? 0 })
   if (extras) estado.extras = extras
   cambio()
   if (avisarOtras) canal?.postMessage('cambio')
@@ -64,7 +64,7 @@ export async function sincronizar(op: { bajar?: boolean; reintentarErrores?: boo
 }
 const enFondo = () => void sincronizar().catch((e) => avisar(String((e as Error).message), { error: true }))
 
-export async function guardar(tabla: Tabla, fila: Producto | Venta | Salida, p: Omit<Pendiente, 'ids'>) {
+export async function guardar(tabla: Tabla, fila: Producto | Color | Venta | Salida, p: Omit<Pendiente, 'ids'>) {
   await anotar(tabla, fila, { ...p, ids: [fila.id] })
   await recargar()
   enFondo()

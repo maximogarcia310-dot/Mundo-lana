@@ -165,6 +165,15 @@ try {
   for (let i = 0; !(await conDescuento()).length; i++) { afirmar(i < 50, 'la venta con descuento no llegó'); await new Promise((r) => setTimeout(r, 100)) }
   afirmar(JSON.stringify(await conDescuento()) === '[{"total":8100,"descuento":900}]', 'el descuento quedó mal guardado')
   ok('vende por unidad y hace el 10% solo con efectivo o transferencia')
+  await tocar('Productos')
+  await js("document.querySelector('details').open = true")
+  await escribir('details input', 'Turquesa'); await tocar('Sumar color')
+  await hasta('color sumado', hay('Turquesa ✕'))
+  await tocar('Nueva venta'); await escribir('input[type=search]', 'piuma'); await tocar('Piuma')
+  await tocar('Turquesa')
+  await hasta('el color nuevo sirve para cualquiera', hay('Piuma turquesa'))
+  await tocar('Quitar')
+  ok('un color nuevo aparece en todos los productos')
   await tocar('Ajustes')
 
   const { filas, total } = historialInventado(1547)

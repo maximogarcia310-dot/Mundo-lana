@@ -68,6 +68,7 @@ export async function arrancar(op: { puerto?: number; sqlExtra?: string; duracio
   await db.query(leer('supabase/01_esquema.sql'))
   await db.query(leer('supabase/02_fotos.sql'))
   await db.query(leer('supabase/04_unidad_y_descuento.sql'))
+  await db.query(leer('supabase/05_colores_para_todos.sql'))
   if (op.sqlExtra) await db.query(op.sqlExtra)
 
   const conf = join(carpeta, 'postgrest.conf')

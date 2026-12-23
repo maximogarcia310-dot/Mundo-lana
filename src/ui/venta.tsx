@@ -41,7 +41,7 @@ export function NuevaVenta() {
     setP(null); setPres(null); setQ(''); setVerTodos(false)
   }
   const elegir = (prod: Producto, pr: Presentacion | null) => {
-    if (pr && prod.colores.length <= 1) return poner(prod, pr, prod.colores[0]?.nombre ?? '')
+    if (pr && (prod.sin_color || !e.colores.length)) return poner(prod, pr, '')
     irA.current = 'opciones'
     setP(prod); setPres(pr)
   }
@@ -97,7 +97,8 @@ export function NuevaVenta() {
                   {nombreDe(TIPOS, x.tipo)}{x.gramos ? ` de ${x.gramos} g, ${plata(importe(1, x.gramos, x.precio_kilo))}` : x.tipo === 'unidad' ? `, ${plata(x.precio_kilo)}` : ''}</button>)}
               </div>}
               {p.presentaciones.length === 1 && <b class="num">{p.nombre}</b>}
-              {pres && <div class="fila colores">{p.colores.map((c) => <button class="b s fila" key={c.id} onClick={() => poner(p, pres, c.nombre)}><i class="muestra" style={{ background: c.hex }} />{c.nombre}</button>)}</div>}
+              {pres && <div class="fila colores">{e.colores.map((c) => <button class="b s fila" key={c.id} onClick={() => poner(p, pres, c.nombre)}><i class="muestra" style={{ background: c.hex }} />{c.nombre}</button>)}
+                <button class="b s suave" onClick={() => poner(p, pres, '')}>Sin anotar el color</button></div>}
               {!pres && <span class="gris">Tocá cómo lo lleva.</span>}
               <button class="b s suave izq" onClick={() => { irA.current = 'buscador'; setP(null); setPres(null) }}>Elegir otro producto</button>
             </div>

@@ -16,13 +16,16 @@ export const enFrase = (m: Medio) => (m === 'qr' ? 'QR' : nombreDe(MEDIOS, m).to
 
 /** En `unidad`, `precio_kilo` es el precio de una unidad y no hay gramos. */
 export type Presentacion = { tipo: Tipo; gramos: number | null; precio_kilo: number }
-export type Color = { id: string; nombre: string; hex: string; foto: string | null; orden: number }
+/** La lista de colores es una sola y vale para todos los productos. */
+export type Color = { id: string; nombre: string; hex: string; foto: string | null; eliminado_en?: string | null }
 export type Producto = {
   id: string; nombre: string; descripcion: string; foto: string | null; novedad: boolean
   /** No se le hace el descuento por pagar en efectivo o transferencia. */
   sin_descuento?: boolean
+  /** Agujas y cosas así: al vender no pregunta el color. */
+  sin_color?: boolean
   actualizado_en: string; eliminado_en?: string | null
-  presentaciones: Presentacion[]; colores: Color[]
+  presentaciones: Presentacion[]
 }
 export type Renglon = {
   producto_id: string | null; producto_nombre: string; tipo: Tipo; color: string

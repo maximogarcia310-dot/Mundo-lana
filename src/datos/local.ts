@@ -1,24 +1,26 @@
 // Lo que se guarda en el dispositivo para trabajar sin internet (IndexedDB).
-import type { Producto, Salida, Venta } from '../dominio/tipos.ts'
+import type { Color, Producto, Salida, Venta } from '../dominio/tipos.ts'
 
 /** Un cambio que falta subir. `ids` son las filas que toca. */
 export type Pendiente = {
   n?: number; fn: string; args: Record<string, unknown>; ids: string[]
   foto?: { ruta: string; datos: Blob }; error?: string
 }
-type Filas = { productos: Producto; ventas: Venta; salidas: Salida; cola: Pendiente; meta: { clave: string; valor: unknown } }
-export type Tabla = 'productos' | 'ventas' | 'salidas'
-export const TABLAS_LOCALES: Tabla[] = ['productos', 'ventas', 'salidas']
+type Filas = { productos: Producto; colores: Color; ventas: Venta; salidas: Salida; cola: Pendiente; meta: { clave: string; valor: unknown } }
+export type Tabla = 'productos' | 'colores' | 'ventas' | 'salidas'
+export const TABLAS_LOCALES: Tabla[] = ['productos', 'colores', 'ventas', 'salidas']
 
 const NOMBRE = 'mundolana'
 let abierta: Promise<IDBDatabase> | undefined
 
 const abrir = () => (abierta ??= new Promise((ok, mal) => {
-  const r = indexedDB.open(NOMBRE, 1)
+  const r = indexedDB.open(NOMBRE, 2)
   r.onupgradeneeded = () => {
-    for (const t of TABLAS_LOCALES) r.result.createObjectStore(t, { keyPath: 'id' })
-    r.result.createObjectStore('cola', { keyPath: 'n', autoIncrement: true })
-    r.result.createObjectStore('meta', { keyPath: 'clave' })
+    // Al pasar de una versión a otra solo se crea lo que falta: lo guardado sigue ahí.
+    const crear = (t: string, op: IDBObjectStoreParameters) => { if (!r.result.objectStoreNames.contains(t)) r.result.createObjectStore(t, op) }
+    for (const t of TABLAS_LOCALES) crear(t, { keyPath: 'id' })
+    crear('cola', { keyPath: 'n', autoIncrement: true })
+    crear('meta', { keyPath: 'clave' })
   }
   r.onsuccess = () => {
     // Si otra pestaña borra los datos al cerrar sesión, no hay que trabarla.

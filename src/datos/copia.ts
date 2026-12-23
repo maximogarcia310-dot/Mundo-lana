@@ -5,7 +5,7 @@ import { leerTodo } from './api.ts'
 export const TABLAS_COPIA: Record<string, string> = {
   administradores: 'usuario_id', productos: 'id', presentaciones: 'id', colores: 'id', importaciones: 'id',
   ventas: 'id', venta_renglones: 'id', venta_pagos: 'id', salidas: 'id', copias: 'id', reservas: 'id', encargos: 'id',
-  talleres: 'id', alumnas: 'id', taller_pagos: 'id', asistencias: 'id', stock_colores: 'color_id,tipo',
+  talleres: 'id', alumnas: 'id', taller_pagos: 'id', asistencias: 'id', stock_colores: 'producto_id,color_id,tipo',
 }
 
 export async function armarCopia(avance: (hechas: number, total: number) => void = () => {}) {

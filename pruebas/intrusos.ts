@@ -6,13 +6,14 @@
 // Cada intento tiene que fallar o devolver vacío, y al final los datos tienen
 // que estar igual que al principio. Termina con error si algo se filtró.
 import { createHash, randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { arrancar, firmar } from '../local/base.ts'
 import { comoAdmin, llenarTodo, producto } from '../local/ejemplo.ts'
 
 const REAL = process.argv.includes('real')
-const esquema = readFileSync(join(resolve(import.meta.dirname, '..'), 'supabase', '01_esquema.sql'), 'utf8')
+const carpetaSql = join(resolve(import.meta.dirname, '..'), 'supabase')
+const esquema = readdirSync(carpetaSql).sort().map((f) => readFileSync(join(carpetaSql, f), 'utf8')).join('\n')
 const TABLAS = [...esquema.matchAll(/^create table public\.(\w+)/gm)].map((m) => m[1]!)
 const FUNCIONES = [...esquema.matchAll(/^create function public\.(\w+)/gm)].map((m) => m[1]!)
 const NADIE = '00000000-0000-4000-8000-000000000000'
@@ -110,7 +111,8 @@ const antes = await huella()
 const ARGUMENTOS: Record<string, unknown> = {
   guardar_venta: { v: { id: randomUUID(), fecha_hora: new Date().toISOString(), total: 1000, renglones: [{ producto_nombre: 'INTRUSO', tipo: 'ovillo', color: '', cantidad: 1, gramos: 100, precio_kilo: 10000, importe: 1000 }], pagos: [{ medio: 'efectivo', monto: 1000 }] } },
   guardar_salida: { s: { id: randomUUID(), fecha: '2026-01-01', tipo: 'otros', monto: 1, medio: 'qr' } },
-  guardar_producto: { p: producto('INTRUSO', [['ovillo', 100, 1000]], ['Rojo']) },
+  guardar_producto: { p: producto('INTRUSO', [['ovillo', 100, 1000]]) },
+  guardar_color: { c: { id: randomUUID(), nombre: 'INTRUSO', hex: '#000000' } },
   marcar_eliminado: { p_tabla: 'ventas', p_id: ids.venta, p_eliminado: true },
   importar_historial: { p_huella: 'x', p_filas: [{ fecha: '2026-01-01', turno: 'tarde', total: 1, pagos: { qr: 1 } }] },
   eliminar_importacion: { p_id: NADIE, p_eliminado: true },

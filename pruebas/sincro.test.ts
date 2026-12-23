@@ -121,7 +121,7 @@ describe('la base también controla', () => {
     await expect(api.rpc('guardar_venta', { v: { id: crypto.randomUUID(), fecha_hora: '2026-12-22T16:59:00Z', total: 6000, renglones: [r1], pagos: [{ medio: 'qr', monto: 5999 }] } })).rejects.toThrow('Los pagos no suman')
   })
   it('guarda ventas por unidad y con descuento, y rechaza un descuento que no corresponde', async () => {
-    const agujas = { ...producto('Agujas', [['unidad', null, 1500]], []), sin_descuento: true } as Producto
+    const agujas = { ...producto('Agujas', [['unidad', null, 1500]], true), sin_descuento: true } as Producto
     await api.rpc('guardar_producto', { p: agujas })
     await bajar()
     const bajado = (await todo('productos')).find((x) => x.id === agujas.id)!
@@ -136,8 +136,26 @@ describe('la base también controla', () => {
     await expect(mala({ total: 7000, descuento: 2000, pagos: [{ medio: 'efectivo', monto: 7000 }] })).rejects.toThrow('El descuento no corresponde')
     await expect(mala({ total: 9100, descuento: -100, pagos: [{ medio: 'qr', monto: 9100 }] })).rejects.toThrow()
   })
+  it('la lista de colores es una sola: vale para todos, y se elimina y se deshace', async () => {
+    await api.rpc('guardar_producto', { p: producto('Con color', [['ovillo', 100, 1000]]) })
+    await api.rpc('guardar_producto', { p: producto('Sin color', [['unidad', null, 1000]], true) })
+    const c = { id: crypto.randomUUID(), nombre: 'Turquesa', hex: '#30C0C0', foto: null }
+    await anotar('colores', c, { fn: 'guardar_color', args: { c }, ids: [c.id] })
+    await subir(); await bajar()
+    expect((await todo('colores')).map((x) => x.nombre)).toContain('Turquesa')
+    const catalogo = async () => Object.fromEntries((await l.db.query("select nombre, colores from catalogo where nombre in ('Con color', 'Sin color')")).rows.map((x) => [x.nombre, x.colores.map((y: { nombre: string }) => y.nombre)]))
+    expect((await catalogo())['Con color']).toContain('Turquesa')
+    expect((await catalogo())['Sin color']).toEqual([])
+    await marcarEliminado('colores', c.id, true)
+    await subir(); await bajar()
+    expect((await todo('colores')).some((x) => x.id === c.id)).toBe(false)
+    expect((await catalogo())['Con color']).not.toContain('Turquesa')
+    await marcarEliminado('colores', c.id, false)
+    await subir()
+    expect((await catalogo())['Con color']).toContain('Turquesa')
+  })
   it('una venta vieja no cambia si cambia o se elimina el producto', async () => {
-    const p = producto('Cambiante', [['madeja', 150, 40000]], ['Lila']) as Producto
+    const p = producto('Cambiante', [['madeja', 150, 40000]]) as Producto
     await api.rpc('guardar_producto', { p })
     const v = armarVenta(crypto.randomUUID(), [{ ...r1, producto_id: p.id, producto_nombre: p.nombre }], [{ medio: 'qr', monto: 6000 }])
     await api.rpc('guardar_venta', { v })
@@ -147,13 +165,13 @@ describe('la base también controla', () => {
     expect(rows).toEqual([{ n: 'Cambiante', k: 40000, g: 150, i: 6000 }])
   })
   it('entre dos ediciones gana la última, aunque llegue primero', async () => {
-    const p = producto('Dos manos', [['ovillo', 100, 1000]], ['Lila', 'Rojo']) as Producto
+    const p = producto('Dos manos', [['ovillo', 100, 1000]]) as Producto
     const t = (ms: number) => new Date(Date.now() - ms).toISOString()
     await api.rpc('guardar_producto', { p: { ...p, actualizado_en: t(9000) } })
-    expect(await api.rpc('guardar_producto', { p: { ...p, nombre: 'Nuevo', actualizado_en: t(1000), colores: p.colores.slice(0, 1) } })).toBe('guardado')
+    expect(await api.rpc('guardar_producto', { p: { ...p, nombre: 'Nuevo', actualizado_en: t(1000), sin_color: true } })).toBe('guardado')
     expect(await api.rpc('guardar_producto', { p: { ...p, nombre: 'Viejo', actualizado_en: t(5000) } })).toBe('habia_uno_mas_nuevo')
-    const { rows } = await l.db.query('select nombre, (select count(*)::int from colores where producto_id = p.id) c from productos p where id = $1', [p.id])
-    expect(rows).toEqual([{ nombre: 'Nuevo', c: 1 }])
+    const { rows } = await l.db.query('select nombre, sin_color from productos where id = $1', [p.id])
+    expect(rows).toEqual([{ nombre: 'Nuevo', sin_color: true }])
   })
 })
 

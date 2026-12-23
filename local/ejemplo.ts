@@ -2,33 +2,30 @@
 import { randomUUID } from 'node:crypto'
 import type { Local } from './base.ts'
 
-const HEX: Record<string, string> = { Rojo: '#C4283B', Azul: '#2F5DA8', Verde: '#5F8A5B', Crudo: '#E8DCC3', Lila: '#B79AD6', Mostaza: '#D49A2A', Rosa: '#E3A0B4', Gris: '#9A9AA3', Negro: '#2B2B30', Natural: '#CDB48A' }
-
 type Pres = [tipo: 'ovillo' | 'madeja' | 'peso' | 'unidad', gramos: number | null, precio: number]
-const HILADOS: [nombre: string, pres: Pres[], colores: string[]][] = [
-  ['Hilo de algodón', [['ovillo', 100, 52000], ['madeja', 150, 40000]], ['Crudo', 'Lila', 'Mostaza', 'Verde', 'Azul', 'Rosa']],
-  ['Neviland', [['ovillo', 100, 60000]], ['Rojo', 'Azul', 'Verde', 'Crudo', 'Gris']],
-  ['Cashmere de bebé', [['ovillo', 50, 90000]], ['Rosa', 'Crudo', 'Lila', 'Gris']],
-  ['Piuma', [['madeja', 100, 60000]], ['Rojo', 'Mostaza', 'Gris', 'Negro']],
-  ['Artesanía', [['ovillo', 25, 80000]], ['Rojo', 'Azul', 'Verde', 'Negro', 'Mostaza']],
-  ['Cordones', [['peso', null, 30000]], ['Crudo', 'Negro', 'Mostaza']],
-  ['Estopa', [['peso', null, 20000]], ['Natural']],
-  ['Totora', [['peso', null, 18000]], ['Natural']],
-  ['Agujas de ejemplo', [['unidad', null, 1500]], []],
+const HILADOS: [nombre: string, pres: Pres[], sin_color?: boolean][] = [
+  ['Hilo de algodón', [['ovillo', 100, 52000], ['madeja', 150, 40000]]],
+  ['Neviland', [['ovillo', 100, 60000]]],
+  ['Cashmere de bebé', [['ovillo', 50, 90000]]],
+  ['Piuma', [['madeja', 100, 60000]]],
+  ['Artesanía', [['ovillo', 25, 80000]]],
+  ['Cordones', [['peso', null, 30000]]],
+  ['Estopa', [['peso', null, 20000]]],
+  ['Totora', [['peso', null, 18000]]],
+  ['Agujas de ejemplo', [['unidad', null, 1500]], true],
 ]
 
-export const producto = (nombre: string, pres: Pres[], colores: string[]) => ({
-  id: randomUUID(), nombre, descripcion: 'Producto de ejemplo', foto: null, novedad: false,
+export const producto = (nombre: string, pres: Pres[], sin_color = false) => ({
+  id: randomUUID(), nombre, descripcion: 'Producto de ejemplo', foto: null, novedad: false, sin_color,
   actualizado_en: new Date().toISOString(),
   presentaciones: pres.map(([tipo, gramos, precio_kilo]) => ({ tipo, gramos, precio_kilo })),
-  colores: colores.map((c, orden) => ({ id: randomUUID(), nombre: c, hex: HEX[c] ?? '#888888', foto: null, orden })),
 })
 
 /** Productos de ejemplo. Con `muchos`, llega a 45 como en el negocio. */
 export const productos = (muchos = false) => [
   ...HILADOS.map((h) => producto(...h)),
   ...(muchos ? Array.from({ length: 36 }, (_, i) =>
-    producto(`Hilado de ejemplo ${i + 1}`, [['ovillo', 100, 30000 + i * 1000]], ['Rojo', 'Azul', 'Verde'])) : []),
+    producto(`Hilado de ejemplo ${i + 1}`, [['ovillo', 100, 30000 + i * 1000]])) : []),
 ]
 
 /** Llama a una función de la base como si fuera ese administrador. */
@@ -66,6 +63,6 @@ export async function llenarTodo(l: Local, uid: string) {
   await l.db.query("insert into alumnas (id, taller_id, nombre, telefono, forma_pago) values ($1, $2, 'Alumna Ejemplo', '000', 'mes')", [alumna, taller])
   await l.db.query("insert into taller_pagos values (gen_random_uuid(), $1, '2026-01-01', 5, 100, true)", [alumna])
   await l.db.query("insert into asistencias values (gen_random_uuid(), $1, '2026-01-01', true)", [alumna])
-  await l.db.query("insert into stock_colores select id, 'ovillo', 3 from colores limit 1")
+  await l.db.query("insert into stock_colores (producto_id, color_id, tipo, cantidad) select (select id from productos limit 1), id, 'ovillo', 3 from colores limit 1")
   return { producto: p!, venta, salida }
 }
