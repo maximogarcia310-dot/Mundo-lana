@@ -31,7 +31,7 @@ Ya se corrieron el 23/12/2026. No hay que repetirlos:
 
 - [x] `supabase/01_esquema.sql`. Si algo quedó abierto, falla solo y no crea nada.
 - [x] `supabase/02_fotos.sql`.
-- [ ] `supabase/04_unidad_y_descuento.sql`: venta por unidad y 10% de descuento. **Sin esto, la versión nueva no puede guardar ventas con descuento ni productos por unidad.**
+- [x] `supabase/04_unidad_y_descuento.sql`: venta por unidad y 10% de descuento.
 
 El panel de seguridad de Supabase muestra dos avisos esperados. La vista `catalogo` corre con los permisos de su dueño porque es lo único público y no trae precios. Las funciones las puede llamar cualquiera con sesión, pero todas controlan primero que sea administrador.
 
