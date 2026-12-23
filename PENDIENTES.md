@@ -1,6 +1,6 @@
 # Pendientes
 
-Lo que necesita Máximo para terminar la etapa 1. Está en orden.
+Lo que necesita Máximo para terminar la etapa 1 y publicar el catálogo (etapa 4). Está en orden. Las etapas 2 y 3 todavía no se hicieron.
 
 No pegues acá claves, contraseñas, correos ni precios reales: este repositorio es público.
 
@@ -56,7 +56,7 @@ En Authentication > Users > Add user, con "Auto Confirm User" marcado:
 Las pruebas pasaron contra una base local. Contra la base real, el 23/12/2026, se probó sin sesión y con el usuario ajeno: 178 intentos, ninguno pasó, y el registro está cerrado. Falta la sesión vencida. No publiques sin esto.
 
 - [ ] En `.env.local`, completar `INTRUSO_CORREO` e `INTRUSO_CLAVE` con la cuenta ajena.
-- [ ] Para la sesión vencida: `npx vite`, entrar con tu cuenta, abrir la consola del navegador (F12) y copiar `JSON.parse(localStorage.ml_sesion).acceso` en `INTRUSO_VENCIDO`. Esperar una hora.
+- [ ] Para la sesión vencida: `npx vite`, abrir `/Mundo-lana/sistema/`, entrar con tu cuenta, abrir la consola del navegador (F12) y copiar `JSON.parse(localStorage.ml_sesion).acceso` en `INTRUSO_VENCIDO`. Esperar una hora.
 - [ ] `npm run intrusos -- real`. Tiene que terminar en "TODO FRENADO".
 - [ ] En Ajustes, entrar desde el celular y cerrar esa sesión desde la computadora: el celular tiene que quedar afuera. Es lo único que depende de un permiso interno de Supabase que no se puede probar en local.
 - [ ] Borrar la cuenta ajena y vaciar los tres datos `INTRUSO_`.
@@ -67,6 +67,10 @@ Las pruebas pasaron contra una base local. Contra la base real, el 23/12/2026, s
 - [ ] En GitHub, Settings > Pages > Source: "GitHub Actions".
 - [ ] En Actions, correr "Publicar" a mano. No se publica solo.
 
+Se publican las dos partes juntas: el catálogo en `/Mundo-lana/` y el sistema en `/Mundo-lana/sistema/`. Todo lo que esté cargado en Productos se ve en el catálogo en el momento, sin precio. Conviene borrar antes los productos de prueba.
+
+Para el catálogo no hay que correr ningún SQL nuevo.
+
 ## 8. Cargar los datos
 
 - [ ] Revisar la lista de colores y cargar los productos: gramos y precio.
@@ -76,15 +80,23 @@ Las pruebas pasaron contra una base local. Contra la base real, el 23/12/2026, s
 
 ## 9. Probar en la notebook del negocio
 
-- [ ] Abrir en Chrome o Edge e instalarla (ícono en la barra de direcciones).
+- [ ] Abrir `/Mundo-lana/sistema/` en Chrome o Edge e instalarla (ícono en la barra de direcciones).
 - [ ] Vender tres hilados con dos medios de pago en menos de 20 segundos.
 - [ ] Cortar el wifi, cerrar, abrir, vender y volver a conectar: la venta tiene que subir una sola vez.
 - [ ] Ver que abra en menos de 2 segundos.
+
+## 10. Revisar el catálogo
+
+- [ ] Sacar fotos de los hilados y cargarlas en Productos. Sin foto se ve un ovillo dibujado.
+- [ ] Escribir una descripción corta de cada uno y marcar las novedades.
+- [ ] Abrirlo en un celular, elegir un color y tocar "Consultar por WhatsApp": tiene que abrir el chat del negocio.
+- [ ] Mandarse la dirección por WhatsApp y ver que aparezca la vista previa con la imagen.
 
 ## Preguntas
 
 1. ¿La clase guardada por una falta vence? Hoy no vence.
 2. La imagen de Lampi, para cuando se use.
+3. Los talleres: nombres, días y horarios. Hoy el catálogo solo dice que hay talleres y ofrece preguntar por WhatsApp. La lista se suma con la etapa 3, que es donde se cargan.
 
 ## Respondido por Máximo el 23/12/2026
 
