@@ -23,7 +23,7 @@ export const producto = (nombre: string, pres: Pres[], sin_color = false) => ({
 
 /** Productos de ejemplo. Con `muchos`, llega a 45 como en el negocio. */
 export const productos = (muchos = false) => [
-  ...HILADOS.map((h) => producto(...h)),
+  ...HILADOS.map((h, i) => ({ ...producto(...h), novedad: i === 3 })),
   ...(muchos ? Array.from({ length: 36 }, (_, i) =>
     producto(`Hilado de ejemplo ${i + 1}`, [['ovillo', 100, 30000 + i * 1000]])) : []),
 ]
