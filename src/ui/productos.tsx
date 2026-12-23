@@ -7,8 +7,8 @@ import { avisar, eliminar, estado, guardar, usarEstado } from '../estado.ts'
 import { achicar } from '../foto.ts'
 
 const PALETA: [string, string][] = [['Rojo', '#C4283B'], ['Azul', '#2F5DA8'], ['Verde', '#5F8A5B'], ['Crudo', '#E8DCC3'], ['Lila', '#B79AD6'], ['Mostaza', '#D49A2A'], ['Rosa', '#E3A0B4'], ['Gris', '#9A9AA3'], ['Negro', '#2B2B30'], ['Natural', '#CDB48A']]
-const GRAMOS: Record<Tipo, number | null> = { ovillo: 100, madeja: 150, peso: null }
-const nuevo = (): Producto => ({ id: crypto.randomUUID(), nombre: '', descripcion: '', foto: null, novedad: false, actualizado_en: '', presentaciones: [], colores: [] })
+const GRAMOS: Record<Tipo, number | null> = { ovillo: 100, madeja: 150, peso: null, unidad: null }
+const nuevo = (): Producto => ({ id: crypto.randomUUID(), nombre: '', descripcion: '', foto: null, novedad: false, sin_descuento: false, actualizado_en: '', presentaciones: [], colores: [] })
 
 // Mientras la foto no terminó de subir, se muestra la que está en el dispositivo.
 const subiendo = new Map<string, string>()
@@ -35,16 +35,16 @@ export function Productos() {
   return (
     <>
       <div class="fila sp"><h1>Productos</h1><button class="b p" onClick={() => setF(nuevo())}>Nuevo producto</button></div>
-      <label>Buscar<input type="search" value={q} onInput={(x) => setQ(x.currentTarget.value)} placeholder="Nombre del hilado" autocomplete="off" /></label>
+      <label>Buscar<input type="search" value={q} onInput={(x) => setQ(x.currentTarget.value)} placeholder="Nombre del producto" autocomplete="off" /></label>
       <section class="tarjeta">
-        {!lista.length && <p class="gris">{e.productos.length ? 'No hay ningún hilado con ese nombre.' : 'Todavía no hay hilados cargados.'}</p>}
+        {!lista.length && <p class="gris">{e.productos.length ? 'No hay ningún producto con ese nombre.' : 'Todavía no hay productos cargados.'}</p>}
         {lista.map((p) => (
           <div class="li fila sp" key={p.id}>
             <Muestra p={p} />
             <div class="crece">
               <h3>{p.nombre}{p.novedad && <span class="etiqueta">Novedad</span>}</h3>
-              {p.presentaciones.map((x) => <div class="chico" key={x.tipo}>{x.tipo === 'peso' ? `Por peso: ${plata(x.precio_kilo)} el kilo` : `${nombreDe(TIPOS, x.tipo)} de ${x.gramos} g: ${plata(importe(1, x.gramos!, x.precio_kilo))}`}</div>)}
-              <div class="gris chico">{p.colores.length} {p.colores.length === 1 ? 'color' : 'colores'}</div>
+              {p.presentaciones.map((x) => <div class="chico" key={x.tipo}>{x.tipo === 'peso' ? `Por peso: ${plata(x.precio_kilo)} el kilo` : x.tipo === 'unidad' ? `Por unidad: ${plata(x.precio_kilo)}` : `${nombreDe(TIPOS, x.tipo)} de ${x.gramos} g: ${plata(importe(1, x.gramos!, x.precio_kilo))}`}</div>)}
+              <div class="gris chico">{p.colores.length} {p.colores.length === 1 ? 'color' : 'colores'}{p.sin_descuento ? ', sin descuento' : ''}</div>
             </div>
             <button class="b s" onClick={() => { setF(structuredClone(p)); scrollTo(0, 0) }}>Editar</button>
             <button class="b s r" onClick={() => void eliminar('productos', p.id, p.nombre)}>Eliminar</button>
@@ -83,8 +83,8 @@ function Formulario({ inicial, esNuevo, cerrar }: { inicial: Producto; esNuevo: 
   const mandar = async (ev: Event) => {
     ev.preventDefault()
     if (!f.nombre.trim()) return avisar('Falta el nombre', { error: true })
-    if (!f.presentaciones.length) return avisar('Marcá cómo se vende: ovillo, madeja o por peso', { error: true })
-    if (f.presentaciones.some((x) => !x.precio_kilo || (x.tipo !== 'peso' && !x.gramos))) return avisar('Faltan los gramos o el precio por kilo', { error: true })
+    if (!f.presentaciones.length) return avisar('Marcá cómo se vende: ovillo, madeja, por peso o por unidad', { error: true })
+    if (f.presentaciones.some((x) => !x.precio_kilo || (GRAMOS[x.tipo] && !x.gramos))) return avisar('Faltan los gramos o el precio', { error: true })
     // El nombre del archivo es al azar: no cuenta nada del producto.
     const ruta = foto ? `${crypto.randomUUID()}.${foto.datos.type === 'image/webp' ? 'webp' : 'jpg'}` : f.foto
     const p: Producto = { ...f, nombre: f.nombre.trim(), foto: ruta, actualizado_en: new Date().toISOString(), colores: f.colores.map((c, orden) => ({ ...c, orden })) }
@@ -109,9 +109,9 @@ function Formulario({ inicial, esNuevo, cerrar }: { inicial: Producto; esNuevo: 
             <div class="caja" key={t}>
               <button type="button" class="b s" aria-pressed={!!x} onClick={() => alternar(t)}>{n}</button>
               {x && <div class="fila abajo">
-                {t !== 'peso' && <label class="crece">Gramos que pesa<input inputMode="numeric" value={x.gramos || ''} onInput={(y) => cambiarPres(t, { gramos: numero(y.currentTarget.value) })} /></label>}
-                <label class="crece">Precio por kilo<input inputMode="numeric" value={x.precio_kilo ? x.precio_kilo.toLocaleString('es-AR') : ''} onInput={(y) => cambiarPres(t, { precio_kilo: numero(y.currentTarget.value) })} /></label>
-                <div class="crece">{t === 'peso' ? 'Los 100 g salen' : `Cada ${t} sale`}<div class="num">{plata(importe(1, t === 'peso' ? 100 : x.gramos ?? 0, x.precio_kilo))}</div></div>
+                {GRAMOS[t] && <label class="crece">Gramos que pesa<input inputMode="numeric" value={x.gramos || ''} onInput={(y) => cambiarPres(t, { gramos: numero(y.currentTarget.value) })} /></label>}
+                <label class="crece">{t === 'unidad' ? 'Precio de cada una' : 'Precio por kilo'}<input inputMode="numeric" value={x.precio_kilo ? x.precio_kilo.toLocaleString('es-AR') : ''} onInput={(y) => cambiarPres(t, { precio_kilo: numero(y.currentTarget.value) })} /></label>
+                {t !== 'unidad' && <div class="crece">{t === 'peso' ? 'Los 100 g salen' : `Cada ${t} sale`}<div class="num">{plata(importe(1, t === 'peso' ? 100 : x.gramos ?? 0, x.precio_kilo))}</div></div>}
               </div>}
             </div>
           )
@@ -127,6 +127,7 @@ function Formulario({ inicial, esNuevo, cerrar }: { inicial: Producto; esNuevo: 
           <button type="button" class="b" onClick={() => sumarColor(color.nombre, color.hex)}>Sumar color</button>
         </div>
         <button type="button" class="b s izq" aria-pressed={f.novedad} onClick={() => poner({ novedad: !f.novedad })}>Mostrar como novedad en el catálogo</button>
+        <button type="button" class="b s izq" aria-pressed={!!f.sin_descuento} onClick={() => poner({ sin_descuento: !f.sin_descuento })}>No hacerle descuento por efectivo o transferencia</button>
         <p class="gris">Cambiar el precio no toca las ventas ya anotadas.</p>
         <div class="fila"><button class="b p" disabled={ocupado}>Guardar producto</button><button type="button" class="b" onClick={cerrar}>Cancelar</button></div>
       </form>

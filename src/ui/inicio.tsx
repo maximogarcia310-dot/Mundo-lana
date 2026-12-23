@@ -66,7 +66,7 @@ export function Inicio() {
               <div class="crece">
                 <b>{v.origen === 'excel' ? 'Venta del Excel, sin detalle' : v.renglones.map((r, i) => <div key={i}>{describir(r)}</div>)}</b>
                 <div class="gris chico">
-                  {v.fecha_hora ? ahoraLocal(new Date(v.fecha_hora)).hora + ', ' : ''}{TURNO[v.turno]}, {v.pagos.map((p) => enFrase(p.medio) + (v.pagos.length > 1 ? ' ' + plata(p.monto) : '')).join(' y ')}
+                  {v.fecha_hora ? ahoraLocal(new Date(v.fecha_hora)).hora + ', ' : ''}{TURNO[v.turno]}, {v.pagos.map((p) => enFrase(p.medio) + (v.pagos.length > 1 ? ' ' + plata(p.monto) : '')).join(' y ')}{v.descuento ? `, descuento de ${plata(v.descuento)}` : ''}
                   {enCola.has(v.id) && <b class="falta"> · falta subir</b>}
                 </div>
               </div>

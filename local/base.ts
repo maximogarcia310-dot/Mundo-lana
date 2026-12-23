@@ -55,8 +55,9 @@ export async function arrancar(op: { puerto?: number; sqlExtra?: string; duracio
   const secreto = randomBytes(32).toString('hex')
   const duracion = op.duracion ?? 3600
 
+  // persistent: la carpeta la borra parar(), que reintenta si Windows todavía la tiene tomada.
   const postgres = new EmbeddedPostgres({
-    databaseDir: join(carpeta, 'pg'), port: pPg, user: 'postgres', password: 'solo-local', persistent: false,
+    databaseDir: join(carpeta, 'pg'), port: pPg, user: 'postgres', password: 'solo-local', persistent: true,
     initdbFlags: ['--encoding=UTF8', '--locale=C'], onLog: () => {}, onError: () => {},
   })
   await postgres.initialise()
@@ -66,6 +67,7 @@ export async function arrancar(op: { puerto?: number; sqlExtra?: string; duracio
   await db.query(leer('local/supabase_falso.sql'))
   await db.query(leer('supabase/01_esquema.sql'))
   await db.query(leer('supabase/02_fotos.sql'))
+  await db.query(leer('supabase/04_unidad_y_descuento.sql'))
   if (op.sqlExtra) await db.query(op.sqlExtra)
 
   const conf = join(carpeta, 'postgrest.conf')

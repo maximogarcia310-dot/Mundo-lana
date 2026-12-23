@@ -21,7 +21,7 @@ La segunda línea hace que cada commit busque claves antes de guardarse. Para `n
 
 **Antes de crear usuarios**, en Authentication > Sign In / Providers:
 
-- [ ] Desactivar "Allow new users to sign up". **El 23/12/2026 seguía abierto.**
+- [x] "Allow new users to sign up" está desactivado.
 - [x] "Allow anonymous sign-ins" está desactivado.
 - [ ] Subir el largo mínimo de la contraseña a 14.
 
@@ -31,6 +31,7 @@ Ya se corrieron el 23/12/2026. No hay que repetirlos:
 
 - [x] `supabase/01_esquema.sql`. Si algo quedó abierto, falla solo y no crea nada.
 - [x] `supabase/02_fotos.sql`.
+- [ ] `supabase/04_unidad_y_descuento.sql`: venta por unidad y 10% de descuento. **Sin esto, la versión nueva no puede guardar ventas con descuento ni productos por unidad.**
 
 El panel de seguridad de Supabase muestra dos avisos esperados. La vista `catalogo` corre con los permisos de su dueño porque es lo único público y no trae precios. Las funciones las puede llamar cualquiera con sesión, pero todas controlan primero que sea administrador.
 
@@ -40,9 +41,9 @@ No corras nada de la carpeta `local/`: es para las pruebas.
 
 En Authentication > Users > Add user, con "Auto Confirm User" marcado:
 
-- [ ] Tres cuentas: negocio, Máximo y papá. Contraseñas largas y distintas.
-- [ ] Una cuarta cuenta de prueba, la "ajena". Se borra en el paso 6.
-- [ ] Correr `supabase/03_administradores.sql` cambiando los correos **en el editor de Supabase, no en el archivo**. Tienen que aparecer tres filas.
+- [x] Tres cuentas: negocio, Máximo y papá. Contraseñas largas y distintas.
+- [x] Una cuarta cuenta de prueba, la "ajena". Se borra en el paso 6.
+- [x] Las tres cuentas están en la lista de administradores.
 
 ## 5. Conectar la página
 
@@ -51,7 +52,7 @@ En Authentication > Users > Add user, con "Auto Confirm User" marcado:
 
 ## 6. Pruebas de intruso contra la base real
 
-Las pruebas pasaron contra una base local. Contra la base real, el 23/12/2026, todavía vacía, se probó **solo sin sesión**: ningún intento de leer o cambiar datos pasó. Faltan el usuario ajeno, la sesión vencida y cerrar el registro. No publiques sin esto.
+Las pruebas pasaron contra una base local. Contra la base real, el 23/12/2026, se probó sin sesión y con el usuario ajeno: 178 intentos, ninguno pasó, y el registro está cerrado. Falta la sesión vencida. No publiques sin esto.
 
 - [ ] En `.env.local`, completar `INTRUSO_CORREO` e `INTRUSO_CLAVE` con la cuenta ajena.
 - [ ] Para la sesión vencida: `npx vite`, entrar con tu cuenta, abrir la consola del navegador (F12) y copiar `JSON.parse(localStorage.ml_sesion).acceso` en `INTRUSO_VENCIDO`. Esperar una hora.
@@ -81,11 +82,15 @@ Las pruebas pasaron contra una base local. Contra la base real, el 23/12/2026, t
 
 ## Preguntas
 
-1. ¿Venden agujas, kits u otras cosas por unidad? Hoy solo se puede vender por ovillo, madeja o peso.
-2. ¿Hay descuento o recargo según el medio de pago? Hoy no hay ninguno.
-3. ¿La clase guardada por una falta vence? Hoy no vence.
-4. ¿Qué Windows y cuánta memoria tiene la notebook? Hace falta Chrome o Edge 103 o más nuevo.
-5. La imagen de Lampi, para cuando se use.
+1. ¿La clase guardada por una falta vence? Hoy no vence.
+2. La imagen de Lampi, para cuando se use.
+
+## Respondido por Máximo el 23/12/2026
+
+- Venden también por unidad: agujas, limpiapipas y mercería.
+- 10% de descuento si paga **todo** en efectivo o transferencia, o entre esos dos. Si una parte va con QR o tarjeta, no hay descuento. Lo que se cobra se redondea a los $100 más cercanos.
+- Vale para casi todo: en cada producto se puede marcar que no lleva descuento, y en cada venta se puede sacar.
+- La notebook tiene Windows 10 (MiniOS) y 4 GB de memoria. Hace falta Chrome o Edge 103 o más nuevo.
 
 ## Para tener en cuenta
 

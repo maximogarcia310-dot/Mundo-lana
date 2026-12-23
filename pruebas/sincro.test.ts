@@ -10,7 +10,7 @@ import { todo, vaciar } from '../src/datos/local.ts'
 import { anotar, bajar, marcarEliminado, subir } from '../src/datos/sincro.ts'
 import { hoy } from '../src/dominio/fechas.ts'
 import type { Producto, Renglon, Venta } from '../src/dominio/tipos.ts'
-import { armarVenta } from '../src/dominio/venta.ts'
+import { armarVenta, conCantidad, renglon } from '../src/dominio/venta.ts'
 import { armarExcel, historialInventado, TITULOS } from './excel_de_prueba.ts'
 
 let l: Local, uid = ''
@@ -119,6 +119,22 @@ describe('la base también controla', () => {
     await api.rpc('guardar_venta', { v: { id, fecha_hora: '2026-12-22T16:59:00Z', total: 6000, renglones: [r1], pagos: [{ medio: 'qr', monto: 6000 }] } })
     expect((await l.db.query("select turno, fecha::text, usuario_id from ventas where id = $1", [id])).rows[0]).toEqual({ turno: 'mañana', fecha: '2026-12-22', usuario_id: uid })
     await expect(api.rpc('guardar_venta', { v: { id: crypto.randomUUID(), fecha_hora: '2026-12-22T16:59:00Z', total: 6000, renglones: [r1], pagos: [{ medio: 'qr', monto: 5999 }] } })).rejects.toThrow('Los pagos no suman')
+  })
+  it('guarda ventas por unidad y con descuento, y rechaza un descuento que no corresponde', async () => {
+    const agujas = { ...producto('Agujas', [['unidad', null, 1500]], []), sin_descuento: true } as Producto
+    await api.rpc('guardar_producto', { p: agujas })
+    await bajar()
+    const bajado = (await todo('productos')).find((x) => x.id === agujas.id)!
+    expect([bajado.sin_descuento, bajado.presentaciones]).toEqual([true, [{ tipo: 'unidad', gramos: null, precio_kilo: 1500 }]])
+    const l2 = [r1, conCantidad(renglon(bajado, bajado.presentaciones[0]!, ''), 2)]
+    const v = armarVenta(crypto.randomUUID(), l2, [{ medio: 'efectivo', monto: 8400 }])
+    expect(await api.rpc('guardar_venta', { v })).toBe('guardada')
+    expect((await l.db.query('select total, descuento from ventas where id = $1', [v.id])).rows).toEqual([{ total: 8400, descuento: 600 }])
+    const mala = (x: object) => api.rpc('guardar_venta', { v: { ...v, id: crypto.randomUUID(), ...x } })
+    await expect(mala({ pagos: [{ medio: 'qr', monto: 8400 }] })).rejects.toThrow('El descuento no corresponde')
+    await expect(mala({ pagos: [{ medio: 'efectivo', monto: 8000 }, { medio: 'credito', monto: 400 }] })).rejects.toThrow('El descuento no corresponde')
+    await expect(mala({ total: 7000, descuento: 2000, pagos: [{ medio: 'efectivo', monto: 7000 }] })).rejects.toThrow('El descuento no corresponde')
+    await expect(mala({ total: 9100, descuento: -100, pagos: [{ medio: 'qr', monto: 9100 }] })).rejects.toThrow()
   })
   it('una venta vieja no cambia si cambia o se elimina el producto', async () => {
     const p = producto('Cambiante', [['madeja', 150, 40000]], ['Lila']) as Producto

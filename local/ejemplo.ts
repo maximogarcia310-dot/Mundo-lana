@@ -4,7 +4,7 @@ import type { Local } from './base.ts'
 
 const HEX: Record<string, string> = { Rojo: '#C4283B', Azul: '#2F5DA8', Verde: '#5F8A5B', Crudo: '#E8DCC3', Lila: '#B79AD6', Mostaza: '#D49A2A', Rosa: '#E3A0B4', Gris: '#9A9AA3', Negro: '#2B2B30', Natural: '#CDB48A' }
 
-type Pres = [tipo: 'ovillo' | 'madeja' | 'peso', gramos: number | null, precio: number]
+type Pres = [tipo: 'ovillo' | 'madeja' | 'peso' | 'unidad', gramos: number | null, precio: number]
 const HILADOS: [nombre: string, pres: Pres[], colores: string[]][] = [
   ['Hilo de algodón', [['ovillo', 100, 52000], ['madeja', 150, 40000]], ['Crudo', 'Lila', 'Mostaza', 'Verde', 'Azul', 'Rosa']],
   ['Neviland', [['ovillo', 100, 60000]], ['Rojo', 'Azul', 'Verde', 'Crudo', 'Gris']],
@@ -14,6 +14,7 @@ const HILADOS: [nombre: string, pres: Pres[], colores: string[]][] = [
   ['Cordones', [['peso', null, 30000]], ['Crudo', 'Negro', 'Mostaza']],
   ['Estopa', [['peso', null, 20000]], ['Natural']],
   ['Totora', [['peso', null, 18000]], ['Natural']],
+  ['Agujas de ejemplo', [['unidad', null, 1500]], []],
 ]
 
 export const producto = (nombre: string, pres: Pres[], colores: string[]) => ({
@@ -26,7 +27,7 @@ export const producto = (nombre: string, pres: Pres[], colores: string[]) => ({
 /** Productos de ejemplo. Con `muchos`, llega a 45 como en el negocio. */
 export const productos = (muchos = false) => [
   ...HILADOS.map((h) => producto(...h)),
-  ...(muchos ? Array.from({ length: 37 }, (_, i) =>
+  ...(muchos ? Array.from({ length: 36 }, (_, i) =>
     producto(`Hilado de ejemplo ${i + 1}`, [['ovillo', 100, 30000 + i * 1000]], ['Rojo', 'Azul', 'Verde'])) : []),
 ]
 

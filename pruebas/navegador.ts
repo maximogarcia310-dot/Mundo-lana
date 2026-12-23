@@ -2,7 +2,7 @@
 //   npm run navegador
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { build, preview } from 'vite'
@@ -81,9 +81,13 @@ const vender = async () => {
   await escribir('input[type=search]', 'algodon'); await tocar('Hilo de algodón'); await tocar('Madeja'); await tocar('Lila')
   await escribir('input[type=search]', 'nevi'); await tocar('Neviland'); await tocar('Rojo')
   await tocar('Pagó con más de un medio'); await escribir('.partes input', '10000')
+  await hasta('cuánto falta', hay('QR $8.000'))
+  const antes = await js('return document.documentElement.scrollHeight')
   await tocar('QR')
   await hasta('pago completo', hay('El pago está completo'))
   const alto = await js('return [document.documentElement.scrollHeight, innerHeight]')
+  console.log(`  alto: ${antes} al dividir el pago, ${alto[0]} al completarlo, de ${alto[1]}`)
+  alto[0] = Math.max(alto[0], antes)
   await tocar('Guardar venta')
   await hasta('venta guardada', hay('Venta guardada: $18.000'))
   return alto as [number, number]
@@ -134,6 +138,35 @@ try {
   ok('al volver internet las sube solas, una sola vez')
 
   servidor = await preview({ build: { outDir: sitio }, preview: { port: Number(new URL(direccion).port), strictPort: true, host: '127.0.0.1' } })
+  await tocar('Nueva venta')
+  await escribir('input[type=search]', 'aguja'); await tocar('Agujas de ejemplo')
+  await hasta('por unidad', hay('Por unidad, $1.500 cada una'))
+  await tocar('+')
+  await escribir('input[type=search]', 'nevi'); await tocar('Neviland'); await tocar('Rojo')
+  await hasta('avisa el precio con descuento', hay('En efectivo o transferencia: $8.100'))
+  await tocar('Débito')
+  await hasta('débito sin descuento', `document.querySelector('.total .grande').innerText === '$9.000'`)
+  await tocar('Efectivo')
+  await hasta('efectivo con descuento', `document.querySelector('.total .grande').innerText === '$8.100'`)
+  await tocar('Sacar')
+  await hasta('sin descuento', `document.querySelector('.total .grande').innerText === '$9.000'`)
+  await tocar('Hacer el 10%')
+  await tocar('Pagó con más de un medio'); await escribir('.partes input', '4000')
+  await hasta('lo que falta según el medio', `${hay('Transferencia $4.100')} && ${hay('QR $5.000')}`)
+  // CAPTURA=ruta.png guarda la pantalla, con datos inventados.
+  if (process.env.CAPTURA) writeFileSync(process.env.CAPTURA, Buffer.from((await cdp('Page.captureScreenshot')).data, 'base64'))
+  const [a2, v2] = await js('return [document.documentElement.scrollHeight, innerHeight]')
+  afirmar(a2 <= v2, `Nueva venta con descuento no entra en 1366 x 768 (${a2} de ${v2})`)
+  await tocar('Transferencia')
+  await hasta('completo', hay('El pago está completo'))
+  await tocar('Guardar venta')
+  await hasta('guardada con descuento', hay('Venta guardada: $8.100'))
+  const conDescuento = async () => (await l.db.query("select total, descuento from ventas where descuento > 0")).rows
+  for (let i = 0; !(await conDescuento()).length; i++) { afirmar(i < 50, 'la venta con descuento no llegó'); await new Promise((r) => setTimeout(r, 100)) }
+  afirmar(JSON.stringify(await conDescuento()) === '[{"total":8100,"descuento":900}]', 'el descuento quedó mal guardado')
+  ok('vende por unidad y hace el 10% solo con efectivo o transferencia')
+  await tocar('Ajustes')
+
   const { filas, total } = historialInventado(1547)
   const excel = Buffer.from(armarExcel([TITULOS, ...filas])).toString('base64')
   await hasta('importación', "document.querySelector('input[accept=\".xlsx\"]')")

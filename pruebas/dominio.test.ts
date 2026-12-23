@@ -4,7 +4,7 @@ import { estaVencida, vence } from '../src/dominio/reservas.ts'
 import { clasesQueDebe, clasesQueQuedan } from '../src/dominio/talleres.ts'
 import { buscar, numero, plata } from '../src/dominio/texto.ts'
 import type { Producto } from '../src/dominio/tipos.ts'
-import { agregar, aPagos, armarVenta, conCantidad, conGramos, falta, importe, renglon, sePuedeGuardar, total } from '../src/dominio/venta.ts'
+import { agregar, aPagos, armarVenta, conCantidad, conGramos, descuento, describir, falta, importe, renglon, sePuedeGuardar, total } from '../src/dominio/venta.ts'
 
 const p: Producto = {
   id: 'a', nombre: 'Hilo de algodón', descripcion: '', foto: null, novedad: false, actualizado_en: '', colores: [],
@@ -40,6 +40,55 @@ describe('venta', () => {
     mio.presentaciones[0]!.precio_kilo = 1
     mio.nombre = 'Otro'
     expect([r.precio_kilo, r.producto_nombre]).toEqual([52000, 'Hilo de algodón'])
+  })
+})
+
+describe('venta por unidad', () => {
+  const agujas: Producto = { ...p, id: 'b', nombre: 'Agujas', presentaciones: [{ tipo: 'unidad', gramos: null, precio_kilo: 1500 }] }
+  const r = renglon(agujas, agujas.presentaciones[0]!, '')
+  it('multiplica la cantidad por el precio de cada una', () => {
+    expect([r.importe, r.gramos, conCantidad(r, 3).importe]).toEqual([1500, 0, 4500])
+    expect(agregar([r], r)).toMatchObject([{ cantidad: 2, importe: 3000 }])
+  })
+  it('se lee bien', () => expect([describir(r), describir(conCantidad(r, 3))]).toEqual(['Agujas, 1 unidad', 'Agujas, 3 unidades']))
+})
+
+describe('10% de descuento', () => {
+  const de = (importe: number, sin_descuento = false) => ({ ...renglon(p, madeja, ''), importe, sin_descuento })
+  it('solo si todo se paga en efectivo o transferencia', () => {
+    const l = [de(10000)]
+    expect(descuento(l, ['efectivo'])).toBe(1000)
+    expect(descuento(l, ['transferencia'])).toBe(1000)
+    expect(descuento(l, ['efectivo', 'transferencia'])).toBe(1000)
+    for (const m of ['qr', 'debito', 'credito'] as const) {
+      expect(descuento(l, [m])).toBe(0)
+      expect(descuento(l, ['efectivo', m])).toBe(0)
+    }
+    expect(descuento(l, [])).toBe(0)
+  })
+  it('lo que se cobra se redondea a los $100 más cercanos', () => {
+    expect(4850 - descuento([de(4850)], ['efectivo'])).toBe(4400) // 4.365
+    expect(4800 - descuento([de(4800)], ['efectivo'])).toBe(4300) // 4.320
+    expect(4500 - descuento([de(4500)], ['efectivo'])).toBe(4100) // 4.050
+  })
+  it('en ventas muy chicas nunca cobra de más ni cero', () => {
+    for (let n = 1; n <= 600; n++) {
+      const cobra = n - descuento([de(n)], ['efectivo'])
+      expect(cobra > 0 && cobra <= n).toBe(true)
+    }
+  })
+  it('los productos sin descuento se cobran enteros', () => {
+    expect(descuento([de(10000), de(5000, true)], ['efectivo'])).toBe(1000)
+    expect(descuento([de(5050, true)], ['efectivo'])).toBe(0)
+  })
+  it('se puede sacar en una venta', () => expect(descuento([de(10000)], ['efectivo'], true)).toBe(0))
+  it('la venta guarda lo cobrado y el descuento, y los pagos tienen que sumar lo cobrado', () => {
+    const l = [de(10000)]
+    expect(armarVenta('x', l, aPagos({ efectivo: 4000, transferencia: 5000 }))).toMatchObject({ total: 9000, descuento: 1000 })
+    expect(armarVenta('x', l, aPagos({ efectivo: 4000, qr: 6000 }))).toMatchObject({ total: 10000, descuento: 0 })
+    expect(armarVenta('x', l, aPagos({ efectivo: 10000 }), true)).toMatchObject({ total: 10000, descuento: 0 })
+    expect(sePuedeGuardar(l, aPagos({ efectivo: 10000 }))).toBe(false)
+    expect(sePuedeGuardar(l, aPagos({ efectivo: 4000, qr: 5000 }))).toBe(false)
   })
 })
 
