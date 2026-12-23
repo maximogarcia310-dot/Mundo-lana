@@ -1,0 +1,62 @@
+/* Lo usa sobre todo gente mayor: todo más grande que en el sistema. */
+.catalogo{max-width:1120px;margin:0 auto;padding:18px 18px 40px;display:grid;gap:26px;font-size:20px}
+.catalogo h2{font-size:28px}
+.catalogo .b{min-height:60px;font-size:21px;padding:8px 22px}
+.catalogo .b.w{background:var(--ok);border-color:var(--ok);color:#fff}
+.catalogo .tarjeta{padding:22px 24px}
+.catalogo .tarjeta>.b{justify-self:start}
+.descripcion{display:block;white-space:pre-line;overflow-wrap:anywhere}
+
+.portada{background:var(--v);color:#fff;border-radius:20px;padding:24px}
+.portada h1{font-size:42px;margin:14px 0 8px}
+.portada .nombre{display:flex;align-items:center;gap:12px;font:800 26px var(--titulo)}
+.portada img{border-radius:50%;border:2px solid #fff}
+
+.imagen{display:grid;place-items:center;background:var(--l);aspect-ratio:1;overflow:hidden}
+.imagen img{width:100%;height:100%;object-fit:cover;display:block}
+.imagen svg{width:68%}
+
+.novedades{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.novedad{display:flex;gap:18px;align-items:center;background:var(--am);color:var(--ink);border-radius:18px;padding:14px;text-decoration:none}
+.novedad .imagen{flex:0 0 120px;border-radius:14px}
+.novedad b{font:800 27px/1.15 var(--titulo)}
+.novedad .descripcion{margin-top:4px}
+
+.buscador{font-size:22px}
+.buscador input{font-size:21px;min-height:62px;padding:8px 16px}
+.grilla{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.hilado{display:flex;flex-direction:column;background:#fff;color:var(--ink);border-radius:18px;overflow:hidden;text-decoration:none}
+.datos{display:flex;flex:1;flex-direction:column;gap:10px;padding:14px 18px 18px}
+.titulo{font:700 26px/1.15 var(--titulo);overflow-wrap:anywhere}
+.puntos{display:flex;gap:7px}
+.ver{color:var(--v);font-size:20px;margin-top:auto;text-decoration:underline;text-underline-offset:4px}
+
+.renglon-horario{display:block}
+.botones{display:flex;flex-wrap:wrap;gap:12px}
+.catalogo footer{text-align:center;font-size:17px}
+.catalogo footer a{display:inline-block;padding:12px;color:var(--gris)}
+
+.detalle{display:grid;gap:26px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.detalle>.imagen{border-radius:20px;position:sticky;top:18px}
+.detalle .col{gap:18px}
+.detalle h1{font-size:42px;overflow-wrap:anywhere}
+.detalle h1:focus{outline:0}
+.detalle h2{font-size:24px}
+.paleta{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.paleta button{display:grid;justify-items:center;gap:8px;background:#fff;border:3px solid var(--ln);border-radius:14px;padding:12px 6px;font-weight:600;overflow-wrap:anywhere}
+.paleta button[aria-pressed=true]{border-color:var(--v);background:var(--l)}
+.paleta i{width:64px;height:64px;border-radius:50%;border:1px solid #0004}
+/* Con muchos colores, el botón de WhatsApp queda siempre a la vista. */
+.consulta{position:sticky;bottom:0;display:grid;gap:8px;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.consulta .b{min-height:68px;font-size:23px}
+
+@media(max-width:800px){
+  .catalogo{padding:12px 14px 30px;gap:22px}
+  .portada h1,.detalle h1{font-size:36px}
+  .detalle{grid-template-columns:minmax(0,1fr);gap:18px}
+  .detalle>.imagen{position:static;aspect-ratio:5/3}
+  .paleta{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+  .hilado .imagen{aspect-ratio:4/3}
+  .novedad .imagen{flex-basis:96px}
+  .catalogo .tarjeta>.b,.botones .b{width:100%}
+}

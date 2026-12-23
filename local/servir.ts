@@ -22,7 +22,8 @@ if (process.argv.includes('lista')) {
 } else {
   await (await createServer({ server: { port: 5173, strictPort: true, host: '127.0.0.1' } })).listen()
 }
-console.log(`\nListo: http://127.0.0.1:5173/Mundo-lana/`)
+console.log(`\nCatálogo: http://127.0.0.1:5173/Mundo-lana/`)
+console.log(`Sistema:  http://127.0.0.1:5173/Mundo-lana/sistema/`)
 console.log(`Entrá con negocio@ejemplo.com, contraseña de prueba: ${clave}`)
 console.log('Cortá con Ctrl+C. Los datos de prueba se borran.')
 const fin = () => void l.parar().finally(() => process.exit(0))

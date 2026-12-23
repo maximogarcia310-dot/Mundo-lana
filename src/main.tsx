@@ -15,7 +15,7 @@ iniciar().catch(() => avisar('Este navegador no deja guardar datos. Probá con C
   .finally(() => render(<App />, document.getElementById('app')!))
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  void navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').then((r) => {
+  void navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js', { scope: import.meta.env.BASE_URL + 'sistema/' }).then((r) => {
     const ofrecer = () => { if (r.waiting && navigator.serviceWorker.controller) dispatchEvent(new CustomEvent('version-nueva', { detail: r.waiting })) }
     ofrecer()
     r.addEventListener('updatefound', () => r.installing?.addEventListener('statechange', ofrecer))

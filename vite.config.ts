@@ -24,14 +24,16 @@ const politica = (url: string): Plugin => ({
 const sinInternet = (): Plugin => ({
   name: 'sin-internet', apply: 'build', enforce: 'post',
   generateBundle(_, archivos) {
-    const lista = [...Object.keys(archivos), ...readdirSync('public')].filter((n) => !/latin-ext|italic|\.map$|^index\.html$/.test(n)).sort()
+    // Nada del catálogo público: el sistema no lo usa, y así un cambio ahí no pide actualizar el sistema.
+    const sirve = (n: string) => !/latin-ext|italic|\.map$|index\.html$|^compartir\.jpg$|^assets\/catalogo-/.test(n)
+    const lista = [...Object.keys(archivos), ...readdirSync('public')].filter(sirve).sort()
     const huella = createHash('sha256')
-    for (const a of Object.values(archivos)) huella.update(a.type === 'chunk' ? a.code : a.source)
+    for (const [n, a] of Object.entries(archivos)) if (sirve(n) || n === 'sistema/index.html') huella.update(a.type === 'chunk' ? a.code : a.source)
     const plantilla = readFileSync('src/sw.js', 'utf8')
     huella.update(plantilla)
     this.emitFile({
       type: 'asset', fileName: 'sw.js',
-      source: plantilla.replace('__VERSION__', huella.digest('hex').slice(0, 12)).replace('__ARCHIVOS__', JSON.stringify(['./', ...lista])),
+      source: plantilla.replace('__VERSION__', huella.digest('hex').slice(0, 12)).replace('__ARCHIVOS__', JSON.stringify(['sistema/', ...lista])),
     })
   },
 })
@@ -46,8 +48,10 @@ export default defineConfig(({ mode, command }) => {
   if (command === 'build' && !url) console.warn('\nFalta VITE_SUPABASE_URL: la página va a decir que falta conectar la base.\n')
   return {
     base: BASE,
+    appType: 'mpa',
     plugins: [politica(url), sinInternet()],
-    build: { target: 'es2022', modulePreload: { polyfill: false }, assetsInlineLimit: 0 },
+    build: { target: 'es2022', modulePreload: { polyfill: false }, assetsInlineLimit: 0,
+      rolldownOptions: { input: { catalogo: 'index.html', sistema: 'sistema/index.html' } } },
     test: { include: ['pruebas/**/*.test.ts'], testTimeout: 20000 },
   } as object
 })
