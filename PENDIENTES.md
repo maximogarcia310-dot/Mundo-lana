@@ -4,10 +4,6 @@ Lo que necesita Máximo para terminar la etapa 1. Está en orden.
 
 No pegues acá claves, contraseñas, correos ni precios reales: este repositorio es público.
 
-## 0. Subir la rama
-
-Los commits de la etapa 1 quedaron en la computadora, porque GitHub pide iniciar sesión. En la carpeta del proyecto, `git push origin sistema-nuevo` abre el navegador para entrar. Cuando la rama esté en GitHub, borrá este paso.
-
 ## 1. Preparar la computadora
 
 Instalá [Node 24](https://nodejs.org) y [Git](https://git-scm.com). Después, en la carpeta del proyecto:
@@ -21,20 +17,22 @@ La segunda línea hace que cada commit busque claves antes de guardarse. Para `n
 
 ## 2. Crear el proyecto de Supabase
 
-Plan gratis, región São Paulo. Guardá la contraseña de la base en un lugar seguro.
+- [x] Creado el 23/12/2026: plan gratis, región Virginia (us-east-1). Guardá la contraseña de la base en un lugar seguro.
 
 **Antes de crear usuarios**, en Authentication > Sign In / Providers:
 
-- [ ] Desactivar "Allow new users to sign up".
-- [ ] Desactivar "Allow anonymous sign-ins".
+- [ ] Desactivar "Allow new users to sign up". **El 23/12/2026 seguía abierto.**
+- [x] "Allow anonymous sign-ins" está desactivado.
 - [ ] Subir el largo mínimo de la contraseña a 14.
 
 ## 3. Correr el SQL
 
-En SQL Editor, en este orden y una sola vez cada uno:
+Ya se corrieron el 23/12/2026. No hay que repetirlos:
 
-- [ ] `supabase/01_esquema.sql`. Si algo quedó abierto, falla solo y no crea nada.
-- [ ] `supabase/02_fotos.sql`.
+- [x] `supabase/01_esquema.sql`. Si algo quedó abierto, falla solo y no crea nada.
+- [x] `supabase/02_fotos.sql`.
+
+El panel de seguridad de Supabase muestra dos avisos esperados. La vista `catalogo` corre con los permisos de su dueño porque es lo único público y no trae precios. Las funciones las puede llamar cualquiera con sesión, pero todas controlan primero que sea administrador.
 
 No corras nada de la carpeta `local/`: es para las pruebas.
 
@@ -48,12 +46,12 @@ En Authentication > Users > Add user, con "Auto Confirm User" marcado:
 
 ## 5. Conectar la página
 
-- [ ] Copiar `.env.example` como `.env.local` y poner la dirección del proyecto y la clave **pública** (`sb_publishable_...` o `anon`). Nunca la `service_role` ni `sb_secret_...`.
+- [x] Copiar `.env.example` como `.env.local` y poner la dirección del proyecto y la clave **pública** (`sb_publishable_...` o `anon`). Nunca la `service_role` ni `sb_secret_...`.
 - [ ] En GitHub, Settings > Secrets and variables > Actions > Variables, crear `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY` con esos mismos datos.
 
 ## 6. Pruebas de intruso contra la base real
 
-Las pruebas pasaron contra una base local. **Contra la base real todavía no se hicieron**, porque no existe. No publiques sin esto.
+Las pruebas pasaron contra una base local. Contra la base real, el 23/12/2026, todavía vacía, se probó **solo sin sesión**: ningún intento de leer o cambiar datos pasó. Faltan el usuario ajeno, la sesión vencida y cerrar el registro. No publiques sin esto.
 
 - [ ] En `.env.local`, completar `INTRUSO_CORREO` e `INTRUSO_CLAVE` con la cuenta ajena.
 - [ ] Para la sesión vencida: `npx vite`, entrar con tu cuenta, abrir la consola del navegador (F12) y copiar `JSON.parse(localStorage.ml_sesion).acceso` en `INTRUSO_VENCIDO`. Esperar una hora.
